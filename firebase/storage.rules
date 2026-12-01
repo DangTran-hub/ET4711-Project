@@ -1,10 +1,41 @@
 rules_version = '2';
 
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
 service firebase.storage {
   match /b/{bucket}/o {
+    function hasActiveRole(role) {
+      return request.auth != null
+        && request.auth.token.role == role
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function assignedToCaller(ticketId) {
+      return firestore.get(/databases/(default)/documents/tickets/$(ticketId)).data.assignedTo
+        == request.auth.uid;
+    }
+
+    function ticketAllowsUpload(ticketId) {
+      let ticket = firestore.get(/databases/(default)/documents/tickets/$(ticketId)).data;
+      return ticket.assignedTo == request.auth.uid && ticket.status in ['IN_PROGRESS', 'REJECTED'];
+    }
+
+    function validReportFile(reportId, fileName) {
+      // PHOTO_MAX_BYTES is defined in docs/01-overview.md.
+      return reportId.matches('[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-4[a-fA-F0-9]{3}-[89abAB][a-fA-F0-9]{3}-[a-fA-F0-9]{12}')
+        && request.resource.size <= 8388608
+        && ((fileName == 'signature.png' && request.resource.contentType == 'image/png')
+          || (fileName.matches('(before|after)_[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}[.]jpg')
+            && request.resource.contentType == 'image/jpeg'));
+    }
+
+    match /reports/{ticketId}/{reportId}/{fileName} {
+      allow get: if hasActiveRole('DISPATCHER')
+        || (hasActiveRole('TECHNICIAN') && assignedToCaller(ticketId));
+      allow create: if hasActiveRole('TECHNICIAN')
+        && resource == null
+        && ticketAllowsUpload(ticketId)
+        && validReportFile(reportId, fileName);
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

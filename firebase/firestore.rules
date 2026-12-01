@@ -2,6 +2,65 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Authorization uses the role claim and users/{uid}.isActive.
+    // Ticket reads use assignedTo, report reads use technicianUid, and
+    // technicianLocations documents are keyed by the technician's UID.
+    function hasActiveRole(role) {
+      return request.auth != null
+        && request.auth.token.role == role
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function canReadForTechnician(uid) {
+      return hasActiveRole('DISPATCHER')
+        || (hasActiveRole('TECHNICIAN') && request.auth.uid == uid);
+    }
+
+    function validCoordinates(location) {
+      return location == null || (
+        location is map
+        && location.keys().hasOnly(['lat', 'lng'])
+        && location.lat is number && location.lat >= -90 && location.lat <= 90
+        && location.lng is number && location.lng >= -180 && location.lng <= 180
+      );
+    }
+
+    function validTechnicianLocation(data) {
+      let fields = ['isOnDuty', 'location', 'accuracy', 'heading', 'updatedAt', 'schemaVersion'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+        && data.isOnDuty is bool
+        && validCoordinates(data.location)
+        && (data.accuracy == null || (data.accuracy is number && data.accuracy >= 0))
+        && (data.heading == null || (data.heading is number && data.heading >= 0 && data.heading <= 360))
+        && data.updatedAt == request.time
+        && data.schemaVersion == 1;
+    }
+
+    match /users/{uid} {
+      allow read: if canReadForTechnician(uid);
+    }
+
+    match /tickets/{ticketId} {
+      allow read: if canReadForTechnician(resource.data.assignedTo);
+
+      match /events/{eventId} {
+        allow read: if hasActiveRole('DISPATCHER')
+          || (hasActiveRole('TECHNICIAN')
+            && get(/databases/$(database)/documents/tickets/$(ticketId)).data.assignedTo == request.auth.uid);
+      }
+    }
+
+    match /reports/{reportId} {
+      allow read: if canReadForTechnician(resource.data.technicianUid);
+    }
+
+    match /technicianLocations/{uid} {
+      allow read: if canReadForTechnician(uid);
+      allow create, update: if hasActiveRole('TECHNICIAN')
+        && request.auth.uid == uid
+        && validTechnicianLocation(request.resource.data);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
