@@ -1,98 +1,130 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { FirebaseError } from 'firebase/app';
+import { getIdTokenResult, onIdTokenChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { doc, getDocFromServer } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { auth, db } from '@/firebase';
+import { registerPush } from '@/push';
 
 export default function HomeScreen() {
+  const [name, setName] = useState<string | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [pushStatus, setPushStatus] = useState('');
+
+  useEffect(() => {
+    let check = 0;
+    const unsubscribe = onIdTokenChanged(auth, async (user) => {
+      const current = ++check;
+      if (!user) {
+        setName(null);
+        setChecking(false);
+        setSubmitting(false);
+        setPushStatus('');
+        return;
+      }
+
+      setChecking(true);
+      try {
+        const { claims } = await getIdTokenResult(user);
+        if (current !== check) return;
+        if (claims.role !== 'TECHNICIAN') {
+          setMessage('Access denied. Sign in with a technician account.');
+          await signOut(auth);
+          return;
+        }
+
+        const profile = await getDocFromServer(doc(db, 'users', user.uid));
+        if (current !== check) return;
+        setName(profile.data()?.displayName ?? 'Technician');
+      } catch (error) {
+        if (current !== check) return;
+        setMessage(error instanceof FirebaseError && error.code === 'permission-denied'
+          ? 'Access denied. This account is inactive.'
+          : 'Unable to verify your session. Try signing in again.');
+        if (error instanceof FirebaseError && error.code === 'permission-denied') {
+          await signOut(auth);
+        } else {
+          setName(null);
+        }
+      } finally {
+        if (current === check) {
+          setChecking(false);
+          setSubmitting(false);
+        }
+      }
+    });
+    return () => { ++check; unsubscribe(); };
+  }, []);
+
+  async function handleSignIn() {
+    setMessage('');
+    setSubmitting(true);
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch {
+      setMessage('Unable to sign in. Check your credentials and connection.');
+      setSubmitting(false);
+    } finally {
+      setPassword('');
+    }
+  }
+
+  async function handlePushRegistration() {
+    const user = auth.currentUser;
+    if (!user) return;
+    setRegistering(true);
+    try {
+      await registerPush(user);
+      if (auth.currentUser === user) setPushStatus('Device registered for notifications.');
+    } catch (error) {
+      if (auth.currentUser === user) {
+        setPushStatus(error instanceof Error ? error.message : 'Could not register this device.');
+      }
+    } finally {
+      setRegistering(false);
+    }
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <SafeAreaView style={styles.page}>
+      <View style={styles.card}>
+        <Text style={styles.label}>Field Service</Text>
+        <Text style={styles.heading}>{name && !checking ? 'Technician workspace' : 'Technician sign-in'}</Text>
+        {checking ? <Text accessibilityLiveRegion="polite">Verifying session…</Text> : name ? (
+          <>
+            <Text>Signed in as {name}.</Text>
+            <Button title={registering ? 'Registering…' : 'Enable notifications'} disabled={registering} onPress={handlePushRegistration} />
+            {pushStatus ? <Text accessibilityLiveRegion="polite">{pushStatus}</Text> : null}
+            <Button title="Sign out" onPress={() => { setMessage(''); void signOut(auth); }} />
+          </>
+        ) : (
+          <>
+            <TextInput accessibilityLabel="Email" placeholder="Email" value={email} onChangeText={setEmail}
+              autoCapitalize="none" autoComplete="email" keyboardType="email-address" style={styles.input} />
+            <TextInput accessibilityLabel="Password" placeholder="Password" value={password}
+              onChangeText={setPassword} autoComplete="current-password" secureTextEntry style={styles.input} />
+            {message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null}
+            <Button title={submitting ? 'Signing in…' : 'Sign in'}
+              disabled={submitting || !email.trim() || !password} onPress={handleSignIn} />
+          </>
+        )}
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  page: { flex: 1, backgroundColor: '#eff4fb', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  card: { width: '100%', maxWidth: 440, backgroundColor: '#fff', padding: 24, borderRadius: 16, gap: 16 },
+  label: { color: '#405571', fontWeight: '600' },
+  heading: { color: '#142137', fontSize: 27, fontWeight: '700' },
+  input: { color: '#142137', borderColor: '#8292a6', borderWidth: 1, borderRadius: 7, padding: 12 },
+  error: { color: '#a11f32' },
 });
