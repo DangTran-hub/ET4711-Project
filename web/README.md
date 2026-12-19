@@ -1,16 +1,54 @@
-# React + Vite
+# Field Service – Dispatcher Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Run `npm ci` and `npm run dev` from `web/` to open the blank React app.
 
-Currently, two official plugins are available:
+## Future sign-in setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+These notes apply once the server provisioning script and dispatcher sign-in screen have been rebuilt.
 
-## React Compiler
+Run the following commands from the repository root using PowerShell.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Step 1 — Start Firebase emulators
 
-## Expanding the ESLint configuration
+```powershell
+firebase emulators:start --only auth,firestore,storage --project demo-et4711
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+View local accounts and data in the [Emulator UI](http://127.0.0.1:4000).
+
+### Step 2 — Provision a dispatcher account
+
+Open a second terminal and set the local Firebase configuration.
+
+```powershell
+$env:GCLOUD_PROJECT = 'demo-et4711'
+$env:FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
+$env:FIREBASE_STORAGE_EMULATOR_HOST = '127.0.0.1:9199'
+```
+
+Create the account using the server's provisioning script. Choose a demo password when prompted.
+
+```powershell
+$password = Read-Host 'Demo account password' -AsSecureString
+try {
+  $env:ET4711_NEW_USER_PASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
+  node server/scripts/create-user.js dispatcher@example.test Dispatcher DISPATCHER
+} finally {
+  Remove-Item Env:ET4711_NEW_USER_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+The script creates a Firebase Auth account, assigns the `DISPATCHER` custom claim, and creates an active profile in Firestore. Account provisioning is handled by this script according to the [authorization design](../docs/05-permission.md).
+
+### Step 3 — Start the web app
+
+Open a third terminal.
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173) and sign in with `dispatcher@example.test` and the password you chose.
