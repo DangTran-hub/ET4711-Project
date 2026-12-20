@@ -5,3 +5,9 @@ node_modules
 *-firebase-adminsdk-*.json
 dist/
 .agents
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+skills-lock.json
+.firebaserc
+firebase
