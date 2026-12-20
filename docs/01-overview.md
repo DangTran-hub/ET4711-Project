@@ -93,6 +93,6 @@ and the ticket becomes `PENDING_REVIEW`.
 4. A ticket can have multiple reports (rejected, then redone); each attempt is a new report with `attempt` incrementing.
 5. Check-in can be performed offline: the app checks the geofence locally, adds it to the queue, and the server re-verifies when syncing (docs/06).
 6. Layered anti-fraud + flagging, with no absolute guarantees. Rooted devices or modified systems remain a known weakness.
-7. Maps use OpenStreetMap + Leaflet.
+7. Maps use OpenStreetMap + Leaflet (Optional).
 8. Coordinates are WGS84 in `{lat, lng}` form. Distance: Haversine.
 9. FCM notifications are sent only to technicians (when assigned, when rejected). Notifications are not guaranteed to arrive, so the app always re-reads the list from Firestore on open.

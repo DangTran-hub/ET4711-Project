@@ -6,7 +6,7 @@ An offline-first system for dispatching and acceptance of on-site maintenance wo
 ## Structure
 
 * web/ React + Vite (JavaScript): dispatcher app
-* mobile/ React Native + Expo: technician app
+* mobile/ React Native + Expo, Android (APK): technician app
 * server/ Node.js + Express + firebase-admin: API, sends FCM
 * docs/ Design documents (SOURCE OF TRUTH)
 * firebase/ firestore.rules, storage.rules, firestore.indexes.json, tests for rules
