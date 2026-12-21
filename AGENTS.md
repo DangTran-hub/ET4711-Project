@@ -30,7 +30,6 @@ An offline-first system for dispatching and acceptance of on-site maintenance wo
 * Reading guidelines in `mobile-app-guidelines` in folder `docs` before rendering codes in folder `mobile`. 
 ## Common commands
 
-* Emulator: firebase emulators:start
 * Web: cd web && npm run dev
 * Mobile: cd mobile && npx expo start
 * Server: cd server && npm run dev
