@@ -8,17 +8,11 @@ const items = [
   ['Cài đặt', 'M10 2h4l1 3 4-1 2 4-2 3v2l2 3-2 4-4-1-1 3h-4l-1-3-4 1-2-4 2-3v-2L3 8l2-4 4 1ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
 ]
 
-export default function DispatcherLayout({ children, logout }) {
+export default function DispatcherLayout({ children, logout, browse }) {
   return (
-    <div className="dispatcher">
+    <div className={browse ? 'dispatcher ticket-browser' : 'dispatcher'}>
       <header>
-        <strong>
-          <svg viewBox="0 0 60 70" fill="none" stroke="currentColor" strokeWidth="5" aria-hidden="true">
-            <circle cx="30" cy="22" r="4.5" />
-            <path d="M13 3a25 25 0 0 0 0 39m34-39a25 25 0 0 1 0 39M20 11a14 14 0 0 0 0 22m20-22a14 14 0 0 1 0 22M28 26 13 69m19-43 14 43M17 58h25M22 44h15L21 57m2-13 15 13" />
-          </svg>
-          TrạmLink
-        </strong>
+        <Brand />
         <span>Điều phối và nghiệm thu bảo trì</span>
         <details>
           <summary className="dropdown">Trạm điều phối</summary>
@@ -26,6 +20,7 @@ export default function DispatcherLayout({ children, logout }) {
         </details>
       </header>
       <aside>
+        {browse && <Brand />}
         {items.map(([text, path], index) => (
           <div key={text} className={index === 0 ? 'primary' : undefined}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -38,5 +33,17 @@ export default function DispatcherLayout({ children, logout }) {
       </aside>
       <main>{children}</main>
     </div>
+  )
+}
+
+function Brand() {
+  return (
+    <strong>
+      <svg viewBox="0 0 60 70" fill="none" stroke="currentColor" strokeWidth="5" aria-hidden="true">
+        <circle cx="30" cy="22" r="4.5" />
+        <path d="M13 3a25 25 0 0 0 0 39m34-39a25 25 0 0 1 0 39M20 11a14 14 0 0 0 0 22m20-22a14 14 0 0 1 0 22M28 26 13 69m19-43 14 43M17 58h25M22 44h15L21 57m2-13 15 13" />
+      </svg>
+      TrạmLink
+    </strong>
   )
 }

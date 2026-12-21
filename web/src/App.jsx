@@ -1,10 +1,12 @@
+import { lazy, Suspense } from 'react'
 import LoginPage from './features/auth/LoginPage'
-import CreateTicketPage from './features/tickets/CreateTicketPage'
 import useLogin from './features/auth/hooks/useLogin'
+
+const TicketsPage = lazy(() => import('./features/tickets/TicketsPage'))
 
 export default function App() {
   const login = useLogin()
   return login.status === 'SIGNED_IN'
-    ? <CreateTicketPage logout={login.logout} />
+    ? <Suspense fallback={<p role="status">Đang tải…</p>}><TicketsPage logout={login.logout} /></Suspense>
     : <LoginPage {...login} />
 }
