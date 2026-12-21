@@ -1,3 +1,1 @@
-export default function Index() {
-  return null;
-}
+export { LoginScreen as default } from '@/features/auth';
