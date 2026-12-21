@@ -14,7 +14,7 @@ The first milestone is a dispatcher assigning a ticket on the web and the right 
 | Cost and lifetime | Billing available, target zero spend, alerts before live use. Keep the demo online from rehearsal through grading |
 | Completion | Automated checks, three successful physical-device rehearsals, sanitized backup recording and test results |
 
-**Starting point.** Web and mobile have placeholder screens. The server has no HTTP listener. Firebase rules, indexes, emulator configuration and a rules test suite exist. Verify these before extending them. No test results are assumed.
+**Current status.** The dispatcher web app and Express API target Firebase Cloud. The ticket creation implementation is complete. A live write still needs verification with server credentials. The assignment UI and mobile ticket sync remain open.
 
 **Scope.** Follow [AGENTS.md](AGENTS.md) and the [four scenarios and configuration](docs/01-overview.md). Exclude additional roles, account management UI, cancellation, reassignment, priority levels, structured measurements, payments, inventory, chat, route optimization, multiple companies or languages, iOS and SLA escalation. Fraud checks reduce risk and cannot prove physical presence.
 
@@ -25,18 +25,23 @@ Each checkbox is a separate task. Work in its assigned folder, verify the result
 ### 1. Establish authenticated access
 
 - [ ] **Firebase** — Run the existing emulator suite against an isolated demo project. Check rules and indexes against [permissions](docs/05-permission.md) and the [data model](docs/02-data-model.md). Cover cross-technician isolation, inactive accounts, protected writes, location ownership and Storage restrictions.
-- [ ] **Server** — Start Express with the public health endpoint, environment-specific Firebase Admin initialization, allowed web origins and the [API contract](docs/04-api-contract.md) error format. Verify Firebase ID tokens, role claims and active profiles before protected operations.
-- [ ] **Server** — Provide the account provisioning script. Seed one dispatcher and two technicians for access tests. Use fictional data and keep credentials out of source control and logs.
-- [ ] **Web** — Add email/password sign-in, dispatcher access checks and the Vietnamese ticket dashboard with a prominent create action. Include loading, empty, error and signed-out states.
-- [ ] **Mobile** — Add technician sign-in and Expo Router navigation. Require connectivity for first login. Cache the profile and assigned tickets per account in SQLite for returning users. Keep Firestore offline persistence disabled.
+- [x] **Server** — Start Express with the public health endpoint, environment-specific Firebase Admin initialization, allowed web origins and the [API contract](docs/04-api-contract.md) error format. Verify Firebase ID tokens, role claims and active profiles before protected operations. (`e962302`)
+- [x] **Server** — Provide the account provisioning script. (`e297aac`)
+- [ ] **Server** — Seed one dispatcher and two technicians for access tests. Use fictional data and keep credentials out of source control and logs.
+- [x] **Web** — Add email/password sign-in and dispatcher access checks. (`e297aac`)
+- [ ] **Web** — Build the Vietnamese ticket dashboard with a prominent create action. Include loading, empty, error and signed-out states.
+- [x] **Mobile** — Add technician sign-in and Expo Router navigation. Require connectivity for first login and keep Firestore offline persistence disabled. (`e8ca0cc`, `b80a21d`)
+- [ ] **Mobile** — Cache the profile and assigned tickets per account in SQLite for returning users.
 
 **Pass when** each user reaches the correct application, wrong-role and inactive users are refused, and the emulator rules suite passes.
 
 ### 2. Prove reliable dispatch first
 
-- [ ] **Server** — Implement ticket creation and assignment under `/api/v1/tickets`. Validate the SLA and coordinates, compute the deadline once and record lifecycle events. In a transaction, guard against competing assignments and recheck ticket state, technician eligibility and duty status.
+- [x] **Server** — Implement ticket creation and assignment under `/api/v1/tickets`. Validate the SLA and coordinates, compute the deadline once and record lifecycle events. In a transaction, guard against competing assignments and recheck ticket state, technician eligibility and duty status. (`e962302`)
 - [ ] **Mobile** — Add Start shift and End shift. Update only the technician’s latest location while on duty, online and in the foreground, using the configured thresholds. Show a permission recovery path when GPS is unavailable.
-- [ ] **Web** — Create tickets with device name, description, OpenStreetMap/Leaflet site selection and configurable SLA. Show on-duty technicians. If the last update is over 120 seconds old, show “signal lost” and require confirmation. Re-read state after a conflicting assignment.
+- [x] **Web** — Implement the ticket creation form with device name, description, OpenStreetMap/Leaflet site selection and configurable SLA. Submit through Express. (`59de789`)
+- [ ] **Web / Server** — Verify a signed-in dispatcher can create a ticket in Cloud Firestore and confirm the returned ID, OPEN status and CREATED event.
+- [ ] **Web** — Show on-duty technicians. If the last update is over 120 seconds old, show “signal lost” and require confirmation. Re-read state after a conflicting assignment.
 - [ ] **Mobile** — Listen for the signed-in technician’s assigned tickets, refresh on open and reconnect, and update the SQLite cache. Show details and sync state. A new assignment made while offline becomes visible on reconnection.
 - [ ] **Server** — Register device tokens, send FCM after assignment commits and remove unregistered tokens. Record send failures in ticket events and return `notificationSent: false` without undoing the assignment.
 - [ ] **Mobile** — Register the physical Android device, handle notification permission denial and open the correct authorized ticket from a notification. Verify with a development build and real FCM.
