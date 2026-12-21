@@ -32,7 +32,7 @@ An offline-first system for dispatching and acceptance of on-site maintenance wo
 
 * Web: cd web && npm run dev
 * Mobile: cd mobile && npx expo start
-* Server: cd server && npm run dev
+* Server: cd server && npm run dev && npm --prefix server run dev
 * Test: npm test (in each folder)
 
 ## Conventions
