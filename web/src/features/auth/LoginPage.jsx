@@ -1,11 +1,8 @@
 import LoginForm from './components/LoginForm'
 import AccessNotice from './components/AccessNotice'
-import useLogin from './hooks/useLogin'
 import './login.css'
 
-export default function LoginPage() {
-  const { status, error, submit, logout } = useLogin()
-
+export default function LoginPage({ status, error, submit }) {
   return (
     <main className="login">
       <section className="login-card login-panel">
@@ -16,14 +13,7 @@ export default function LoginPage() {
           </svg>
           TrạmLink
         </div>
-        {status === 'SIGNED_IN' ? (
-          <>
-            <h1 role="status">Đăng nhập thành công</h1>
-            <button className="login-action" onClick={logout}>Đăng xuất</button>
-          </>
-        ) : (
-          <LoginForm submit={submit} loading={status === 'LOADING'} error={error} />
-        )}
+        <LoginForm submit={submit} loading={status === 'LOADING'} error={error} />
       </section>
       <AccessNotice status={status} />
     </main>
