@@ -27,6 +27,7 @@ An offline-first system for dispatching and acceptance of on-site maintenance wo
 * Write tests for pure logic: Haversine, offline queue, status transitions.
 * After finishing one small task, stop and report what changed; do not do extra work on your own.
 * Reading guidelines in `web-frontend-guidelines` in folder `docs` before rendering codes in folder `web`. 
+* Reading guidelines in `mobile-app-guidelines` in folder `docs` before rendering codes in folder `mobile`. 
 ## Common commands
 
 * Emulator: firebase emulators:start
