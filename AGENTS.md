@@ -26,7 +26,7 @@ An offline-first system for dispatching and acceptance of on-site maintenance wo
 * The server does NOT trust the client: always re-verify distance, status, and permissions (docs/04).
 * Write tests for pure logic: Haversine, offline queue, status transitions.
 * After finishing one small task, stop and report what changed; do not do extra work on your own.
-
+* Reading guidelines in `web-frontend-guidelines` in folder `docs` before rendering codes in folder `web`. 
 ## Common commands
 
 * Emulator: firebase emulators:start
