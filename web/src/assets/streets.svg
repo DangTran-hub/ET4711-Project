@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1586 992">
+  <defs>
+    <pattern id="blocks" width="176" height="128" patternUnits="userSpaceOnUse" patternTransform="rotate(39)">
+      <path d="M0 0H176V128H0ZM90 0V128M0 65H176" stroke="#edf2fa" stroke-width="9" fill="none"/>
+      <path d="M0 0H176V128H0ZM90 0V128M0 65H176" stroke="white" stroke-width="6" fill="none"/>
+      <path d="M46 0V65M90 96H176M130 65V96" stroke="white" stroke-width="3" fill="none"/>
+    </pattern>
+    <path id="roads" d="M-10 168 150 -5M10 -5 145 168Q188 222 160 382L-10 354M-10 213 218 146 465 -8M-10 500 243 310 274 249 245 133M274 249 430 229M-10 612 160 791 433 436M-10 937 124 713 420 965M284 1000 487 765M-12 705 300 1000M46 494 105 571 150 684M610 98Q816 -49 1059 99M1170 232 1347 -4M1169 514 1578 -8M1180 737 1465 351M1180 493 1595 847M1395 1002 1600 750M1117 1004 1593 420M1146 773 1422 995M1224 0 1590 260M1170 155 1588 468"/>
+  </defs>
+  <rect width="1586" height="992" fill="#f7f9fc"/>
+  <rect width="1586" height="992" fill="url(#blocks)" opacity=".36"/>
+  <path fill="#edfcf3" d="M0 582 87 566 143 677 97 693 0 636ZM103 224l49-52 22 116-53-6ZM223 73l27-25 33 42-29 20ZM1215 482l166-187 64 36-182 194ZM1455 160 1586 0v270ZM1478 260l34-48 74 62-24 44ZM1430 914l52-67 52 43-53 67ZM728 0l64 57 32-45ZM817 914l76 65 43-56Z"/>
+  <path fill="#dff7fe" stroke="white" stroke-width="7" d="M1391 687q26-27 18-49t46-62q15 8 45-38t38-15q16 5 28-16l42 11-63 75q-2 74-45 54-23-3-84 53Z"/>
+  <g fill="none" stroke="white" stroke-linejoin="round">
+    <path stroke-width="6" opacity=".85" d="M0 322 96 312 165 296M94 184 117 290 90 411M9 410 82 417 132 486M30 375 48 225M160 382 317 507M189 178 236 173 259 258M365 238 390 388 410 368M261 185 409 120M139 679 119 570 0 456M205 613 301 697M189 988 198 872 390 991M1335 477 1422 543 1320 660M1178 371 1220 407M1412 705 1586 846M1260 988 1482 729M1514 203 1586 100"/>
+    <path stroke-width="9" d="M0 625 95 698 148 692M81 968 216 816 383 563 439 515M192 339 264 279M309 0 461 177M1159 670 1446 905M1165 403 1436 617M1254 950 1558 565M1097 958 1308 701M1393 0 1572 126M1488 194 1586 61"/>
+    <use href="#roads" stroke="#eef3fa" stroke-width="17"/>
+    <use href="#roads" stroke="white" stroke-width="14"/>
+    <path stroke-width="25" d="M1175 503 1571 -8"/>
+  </g>
+</svg>

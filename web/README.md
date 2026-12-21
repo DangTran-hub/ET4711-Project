@@ -1,12 +1,36 @@
 # Field Service – Dispatcher Web
 
-Run `npm ci` and `npm run dev` from `web/` to open the blank React app.
+Run `npm ci` in both `server/` and `web/` before the first test. The commands below use PowerShell from the repository root.
 
-## Future sign-in setup
+## Firebase Cloud from localhost
 
-These notes apply once the server provisioning script and dispatcher sign-in screen have been rebuilt.
+1. In a Firebase test project, enable Email/Password authentication, create the default Firestore database and ensure the project's [Firestore rules](../firebase/firestore.rules) are deployed.
+2. Register a web app in Firebase Project settings. Set these values in your private `web/.env.local` and restart Vite. Use the web API key only. Anything prefixed with `VITE_` is public.
 
-Run the following commands from the repository root using PowerShell.
+```dotenv
+VITE_USE_FIREBASE_EMULATORS=false
+VITE_FIREBASE_PROJECT_ID=your-project-id
+VITE_FIREBASE_API_KEY=your-web-api-key
+```
+
+3. To create a new test dispatcher, use a fresh terminal with [Application Default Credentials](https://firebase.google.com/docs/admin/setup#initialize_the_sdk_in_non-google_environments) authorized to manage Firebase Auth users and write Firestore profiles. Keep credentials outside the repository. Replace the project ID and email below. Skip this step for an existing active dispatcher.
+
+```powershell
+$env:GCLOUD_PROJECT = 'your-project-id'
+$password = Read-Host 'New dispatcher password' -AsSecureString
+try {
+  $env:ET4711_NEW_USER_PASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
+  node server/scripts/create-user.js dispatcher@example.test "Test Dispatcher" DISPATCHER --cloud
+} finally {
+  Remove-Item Env:ET4711_NEW_USER_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+4. In a separate terminal run `npm --prefix web run dev`. Open the localhost URL printed by Vite and sign in. The session ends on reload.
+
+The switch applies at Vite startup or build time. Set it to `true` for emulators. Omitting it selects emulators in development and cloud for production builds. The server script selects its target independently and requires `--cloud` for live writes.
+
+## Local emulators
 
 ### Step 1 — Start Firebase emulators
 
