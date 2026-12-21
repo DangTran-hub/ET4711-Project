@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "node --watch index.js",
+    "check:cloud": "node scripts/check-cloud.js",
     "test": "node --test",
     "start": "node index.js"
   },
