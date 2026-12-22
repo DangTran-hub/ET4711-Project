@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { canWork, nextTaskSql, retryDelay } from '../src/features/sync-queue/policy.ts';
+import { SYNC_MAX_ATTEMPTS, SYNC_RETRY_BACKOFF_S } from '../src/config/constants.ts';
+
+test('a delayed check-in holds its photos and report without blocking another ticket', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE sync_queue(seq INTEGER PRIMARY KEY, uid TEXT, ticketId TEXT, status TEXT, nextRetryAt INTEGER);
+    INSERT INTO sync_queue VALUES (1,'other','A','PENDING',0), (2,'me','A','FAILED_RETRYABLE',100),
+      (3,'me','A','PENDING',0), (4,'me','A','PENDING',0), (5,'me','B','PENDING',0);`);
+  const next = () => db.prepare(nextTaskSql).get('me')?.seq;
+  assert.equal(next(), 5);
+  db.exec("UPDATE sync_queue SET status='DONE' WHERE seq=5");
+  assert.equal(next(), 2);
+  db.exec("UPDATE sync_queue SET status='FAILED_PERMANENT' WHERE seq=2");
+  assert.equal(next(), undefined);
+  db.exec("UPDATE sync_queue SET status='DONE' WHERE seq=2");
+  assert.equal(next(), 3);
+  db.exec("UPDATE sync_queue SET status='DONE' WHERE seq=3");
+  assert.equal(next(), 4);
+  db.close();
+});
+
+test('a local check-in unlocks capture until rejection or report submission', () => {
+  assert.equal(canWork('ASSIGNED', false, false, false), false);
+  assert.equal(canWork('ASSIGNED', true, false, false), true);
+  assert.equal(canWork('ASSIGNED', true, false, true), false);
+  assert.equal(canWork('IN_PROGRESS', true, true, false), false);
+  assert.equal(canWork('PENDING_REVIEW', true, false, false), false);
+  assert.equal(canWork('REJECTED', false, false, false), true);
+});
+
+test('retry limits, jitter and Retry-After apply only to transient failures', () => {
+  const delay = (error, attempt = 1) => retryDelay(error, attempt, SYNC_MAX_ATTEMPTS, SYNC_RETRY_BACKOFF_S, 0);
+  assert.equal(delay({ status: 422, code: 'OUT_OF_GEOFENCE' }), null);
+  assert.equal(delay({ status: 401 }), null);
+  assert.equal(delay({ status: 429, retryAfter: '120' }), 120000);
+  assert.equal(delay({ status: 503 }, SYNC_MAX_ATTEMPTS), null);
+  for (const error of [{ status: 500 }, { code: 'NETWORK' }, { code: 'PHOTO_NOT_FOUND' }]) {
+    const ms = delay(error);
+    assert.ok(ms >= 4000 && ms <= 6000);
+  }
+});

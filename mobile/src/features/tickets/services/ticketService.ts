@@ -17,22 +17,13 @@ function cachedJobs(uid: string): Job[] {
   return row ? JSON.parse(row.data) : [];
 }
 
-export function queuedTasks(jobs: Job[]) {
-  if (!cache?.getFirstSync("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sync_queue'")) {
-    return [];
-  }
-  const mine = new Set(jobs.map(job => job.id));
-  return cache.getAllSync<{ ticketId: string; status: string }>(
-    "SELECT ticketId, status FROM sync_queue WHERE status != 'DONE' ORDER BY seq"
-  ).filter(task => mine.has(task.ticketId));
-}
-
 function readJob(snapshot: QueryDocumentSnapshot): Job {
   const data = snapshot.data();
   const job: Job = {
     id: snapshot.id, deviceName: data.deviceName, description: data.description,
     siteName: data.siteName, status: data.status, location: data.location,
     assignedAt: data.assignedAt.toMillis(), slaDeadline: data.slaDeadline.toMillis(),
+    createdAt: data.createdAt.toMillis(), slaMinutes: data.slaMinutes, currentReportId: data.currentReportId,
   };
   return job;
 }

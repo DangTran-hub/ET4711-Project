@@ -7,6 +7,7 @@ import useAssignment from '../hooks/useAssignment'
 import useArchive from '../hooks/useArchive'
 import DispatcherLayout from './DispatcherLayout'
 import { isUnassigned } from '../dispatch'
+import { ReportPhotos } from '../../audit'
 
 export default function TicketDetail({ id, logout, assign, onDispatch, onBrowse, onCreate }) {
   const { ticket, error, events, technician } = useTicketDetail(id)
@@ -38,6 +39,8 @@ export default function TicketDetail({ id, logout, assign, onDispatch, onBrowse,
         : ticket === undefined ? <p role="status">Đang tải phiếu…</p>
         : !ticket ? <p role="status">Không tìm thấy phiếu.</p>
         : <div className="ticket-panels">
+          {ticket.currentReportId && <ReportPhotos key={ticket.currentReportId}
+            ticketId={id} reportId={ticket.currentReportId} />}
           <TicketInfo ticket={ticket} technician={technician} />
           <TicketHistory id={id} ticket={ticket} events={events} technician={technician} />
         </div>}

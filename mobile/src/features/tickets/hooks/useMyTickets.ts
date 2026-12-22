@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { observeDuty, trackShift, writeDuty, type Fix } from '../services/dutyService';
-import { queuedTasks, watchJobs } from '../services/ticketService';
+import { watchJobs } from '../services/ticketService';
 import type { Job, Status } from '../jobs';
+import { queuedTasks, runWorker, subscribe } from '@/features/sync-queue';
 
 export function useMyTickets(uid: string) {
   const [jobs, setJobs] = useState<Job[]>();
@@ -17,6 +18,9 @@ export function useMyTickets(uid: string) {
   const [gpsError, setGpsError] = useState(false);
   const [filter, setFilter] = useState<Status>();
 
+  useEffect(() => runWorker(uid), [uid]);
+  useEffect(() => subscribe(() => setQueue(queuedTasks(uid))), [uid]);
+
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {
       setActive(state === 'active');
@@ -30,7 +34,7 @@ export function useMyTickets(uid: string) {
     const stop = watchJobs(uid, (items, connected) => {
       setJobs(items);
       try {
-        setQueue(queuedTasks(items));
+        setQueue(queuedTasks(uid));
       } catch {
         setError('Không đọc được hàng đợi.');
       }

@@ -1,0 +1,87 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { GEOFENCE_RADIUS_M, GPS_MAX_ACCURACY_M } from '@/config/constants';
+import type { Work, state } from '@/features/sync-queue';
+import { SiteMap } from '../components/SiteMap';
+import { palette } from '../components/TicketCard';
+import { useCheckIn } from '../hooks/useCheckIn';
+import { countdown, statuses, type Job } from '../jobs';
+
+type Props = { work: Job & Work; queue: ReturnType<typeof state> };
+export function TicketDetailScreen({ work, queue }: Props) {
+  const gps = useCheckIn(work, queue);
+  const { fix, inside, accurate, now } = gps;
+  const [backgroundColor, color] = palette[work.status];
+  const created = new Date(work.createdAt ?? work.assignedAt);
+  const waiting = work.status === 'PENDING_REVIEW';
+  const message = gps.saveError || (queue.retry ? 'Kiểm tra lại GPS khi trực tuyến và chụp lại ảnh.'
+    : queue.failed ? 'Lỗi đồng bộ • ' + queue.failed.lastErrorCode
+    : queue.pending ? 'Đang chờ đồng bộ' : work.rejectReason || 'Xác nhận có mặt tại trạm và bắt đầu xử lý sự cố');
+  return (
+    <SafeAreaView style={s.page}>
+      <StatusBar style="dark" />
+      <View style={[s.row, s.header]}>
+        <Pressable hitSlop={12} onPress={() => router.dismissTo('/')}><Ionicons name="arrow-back" size={24} /></Pressable>
+        <Text numberOfLines={1} ellipsizeMode="middle" style={[s.title, { flex: 1 }]}>Chi tiết phiếu #{work.id}</Text>
+        <Text style={[s.pill, { backgroundColor, color }]}>{statuses[work.status]}</Text>
+      </View>
+      <ScrollView contentContainerStyle={s.content}>
+        <View style={s.card}>
+          <Text style={s.title}>{work.deviceName}</Text>
+          <Text style={s.muted}>{work.siteName || work.description}</Text>
+          <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
+            <Text style={[s.pill, { color: '#ad5405', backgroundColor: '#fff7e5' }]}>
+              <Ionicons name="timer-outline" size={14} /> SLA: {work.slaMinutes} phút ({countdown(work.slaDeadline - now)})
+            </Text>
+            <Text style={s.small}><Ionicons name="time-outline" size={14} /> Tạo lúc {created.toTimeString().slice(0, 5)}</Text>
+          </View>
+        </View>
+        <SiteMap site={work.location} user={fix?.location} inside={inside} />
+        <View style={s.card}>
+          {gps.error ? <Pressable onPress={gps.retry}><Text style={s.fail}>Không có GPS • Bật vị trí và thử lại</Text></Pressable>
+            : !fix ? <Text style={s.muted}>Đang tìm GPS…</Text> : <>
+              <Text style={[s.pill, inside ? s.ok : s.fail]}>● {inside ? 'ĐÃ Ở TRONG VÙNG (INSIDE)' : 'NGOÀI VÙNG'}</Text>
+              <Text style={s.line}><Ionicons name="location" color="#2964ed" size={18} /> Khoảng cách: <Text style={s.bold}>
+                {Math.round(gps.distance!)} m {inside ? '≤' : '>'} {GEOFENCE_RADIUS_M} m</Text></Text>
+              <Text style={s.line}><Ionicons name="cellular" size={17} color="#0ba568" /> Độ chính xác GPS: <Text style={s.bold}>±{Math.round(fix.accuracy)} m</Text>
+                <Text style={{ color: accurate ? '#077454' : '#ad2523' }}> ● {accurate ? 'Đạt' : 'Yếu'}</Text> (≤ {GPS_MAX_ACCURACY_M} m)</Text>
+              <Text style={s.small}>Cập nhật: {Math.max(0, Math.floor((now - fix.timestamp) / 1000))}s trước</Text>
+            </>}
+        </View>
+      </ScrollView>
+      <View style={s.footer}>
+        <Pressable disabled={!gps.enabled} onPress={gps.proceed} style={[s.button, !gps.enabled && { opacity: 0.5 }]}>
+          <Ionicons name={queue.working ? 'camera' : 'play'} size={21} color="white" />
+          <Text style={s.action}>{waiting ? 'Chờ duyệt' : queue.failed && !queue.retry ? 'Lỗi đồng bộ'
+            : queue.submitted && !queue.retry ? 'Đang chờ đồng bộ'
+            : queue.working ? 'Chụp ảnh nghiệm thu' : 'Bắt đầu làm việc'}</Text>
+        </Pressable>
+        <Text style={s.small}>{waiting && !queue.pending ? 'Đã gửi báo cáo' : message}</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+const s = StyleSheet.create({
+  page: { flex: 1, backgroundColor: 'white' },
+  content: { flexGrow: 1, padding: 16, gap: 16, backgroundColor: '#f7f9fb' },
+  row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  header: { padding: 16, borderBottomWidth: 1, borderColor: '#dfe4ec' },
+  card: { backgroundColor: 'white', borderRadius: 12, borderWidth: 1, borderColor: '#dfe4ec',
+    padding: 16, gap: 11, elevation: 3, shadowColor: '#51617a' },
+  title: { fontSize: 20, fontWeight: '700', color: '#151d2d' },
+  muted: { fontSize: 14, color: '#616a78' },
+  small: { fontSize: 12, color: '#515b6d' },
+  pill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5,
+    fontSize: 12, fontWeight: '600', borderRadius: 20 },
+  ok: { backgroundColor: '#cef8e5', color: '#086344' },
+  fail: { backgroundColor: '#fff0ef', color: '#ad2523' },
+  line: { color: '#192234', fontSize: 14 },
+  bold: { fontWeight: '700' },
+  footer: { padding: 16, alignItems: 'center', gap: 9, borderTopWidth: 1, borderColor: '#dfe4ec' },
+  button: { flexDirection: 'row', gap: 8, borderRadius: 9, backgroundColor: '#2962ec', height: 48,
+    alignSelf: 'stretch', justifyContent: 'center', alignItems: 'center' },
+  action: { color: 'white', fontSize: 16, fontWeight: '600' },
+});

@@ -1,0 +1,6 @@
+.report-photos { grid-column: 1 / -1; min-width: 0; padding: 1rem; overflow-wrap: anywhere; }
+.report-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.report-pair figure { margin: 0 0 1rem; }
+.report-pair img { width: 100%; max-height: 24rem; object-fit: contain; background: #eff3f8; border-radius: .6rem; }
+.report-pair figcaption { color: #475569; line-height: 1.6; font-size: .9rem; }
+.report-warning { color: #973b09; background: #fff6e7; padding: .5rem; border-radius: .5rem; }

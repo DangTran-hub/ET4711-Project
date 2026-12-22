@@ -1,0 +1,127 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { randomUUID, createHash } = require('node:crypto')
+const { Timestamp, getFirestore } = require('firebase-admin/firestore')
+const { checkPosition, parseReport, verifyFile, reportFlags } = require('../src/features/reporting/evidence')
+const { createApp } = require('../src/app')
+const { once } = require('node:events')
+
+const location = { lat: 21, lng: 105 }
+const now = Timestamp.now()
+const capturedAt = now.toDate().toISOString()
+const fix = { capturedAt, location, accuracy: 50, mockLocationDetected: false }
+const check = { ...fix, clientEventId: randomUUID(), wasDelayedOffline: false }
+const bytes = Buffer.from('ffd8ffe000104a464946000101ffd9', 'hex')
+function report(ticketId) {
+  const clientReportId = randomUUID()
+  const photos = ['BEFORE', 'AFTER'].map(phase => {
+    const photoId = randomUUID()
+    return { ...fix, photoId, phase, heading: null, source: 'IN_APP_CAMERA', deviceId: randomUUID(),
+      sha256: createHash('sha256').update(bytes).digest('hex'), sizeBytes: bytes.length,
+      storagePath: `reports/${ticketId}/${clientReportId}/${phase.toLowerCase()}_${photoId}.jpg` }
+  })
+  return { ticketId, clientReportId, photos, completedAt: capturedAt, wasDelayedOffline: false }
+}
+
+test('server computes distance and checks accuracy independently of client values', () => {
+  assert.equal(checkPosition({ location }, check, now).distanceM, 0)
+  assert.throws(() => checkPosition({ location }, { ...check, accuracy: 51 }, now), { code: 'GPS_ACCURACY_TOO_LOW' })
+  assert.throws(() => checkPosition({ location }, {
+    ...check, distanceM: 0, location: { lat: 21.001, lng: 105 },
+  }, now), { code: 'OUT_OF_GEOFENCE' })
+  assert.throws(() => checkPosition({ location }, { ...check, accuracy: -1 }, now), { code: 'INVALID_BODY' })
+})
+
+test('report evidence is bound to ticket, draft, phase and camera', async () => {
+  const body = report('T1')
+  assert.throws(() => parseReport({ ...body, photos: body.photos.slice(1) }), { code: 'REPORT_INCOMPLETE' })
+  assert.throws(() => parseReport({ ...body, ticketId: 'T2' }), { code: 'INVALID_BODY' })
+  const photo = body.photos[0]
+  const bucket = { file: () => ({
+    getMetadata: () => [{ contentType: 'image/jpeg', size: bytes.length }], download: () => [bytes],
+  }) }
+  await assert.rejects(verifyFile(bucket, { ...photo, sha256: '0'.repeat(64) }, 'image/jpeg'),
+    { code: 'PHOTO_HASH_MISMATCH' })
+  photo.source = 'GALLERY'
+  assert.throws(() => parseReport(body), { code: 'INVALID_BODY' })
+})
+
+test('offline delays alone do not flag skew, but duplicate and suspicious evidence is flagged', () => {
+  const data = parseReport(report('T1'))
+  data.receivedAt = Timestamp.fromMillis(now.toMillis() + 3600000)
+  assert.deepEqual(reportFlags(data, { location }, now, true, [], false), [])
+  data.photos[0].accuracy = 51
+  data.photos[0].mockLocationDetected = true
+  assert.deepEqual(reportFlags(data, { location }, now, false, [], true).map(f => f.code).sort(),
+    ['CLOCK_SKEW', 'DUPLICATE_HASH', 'LOW_GPS_ACCURACY', 'MOCK_LOCATION'])
+})
+
+const local = process.env.GCLOUD_PROJECT === 'demo-et4711' &&
+  [process.env.FIRESTORE_EMULATOR_HOST, process.env.FIREBASE_STORAGE_EMULATOR_HOST]
+    .every(host => /^127\.0\.0\.1:\d+$/.test(host))
+
+test('HTTP check-in, upload, submission, replay and rejected rework', { skip: !local }, async t => {
+  const { initializeApp, deleteApp } = require('firebase-admin/app')
+  const { getStorage } = require('firebase-admin/storage')
+  const app = initializeApp({ projectId: 'demo-et4711', storageBucket: 'demo-et4711.firebasestorage.app' })
+  const db = getFirestore(app)
+  const bucket = getStorage(app).bucket()
+  const tech = db.collection('users').doc()
+  const ticket = db.collection('tickets').doc()
+  const auth = { verifyIdToken: async role => ({ role, uid: tech.id }) }
+  const server = createApp({ db, auth, bucket }).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(async () => {
+    server.close()
+    await bucket.deleteFiles({ prefix: 'reports/' + ticket.id + '/' })
+    for (const doc of (await db.collection('reports').where('ticketId', '==', ticket.id).get()).docs) await doc.ref.delete()
+    await db.recursiveDelete(ticket)
+    await tech.delete()
+    await deleteApp(app)
+  })
+  async function post(path, data, role = 'TECHNICIAN') {
+    const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/v1/' + path, {
+      method: 'POST', headers: { authorization: 'Bearer ' + role, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    return { status: res.status, body: await res.json() }
+  }
+  const path = 'tickets/' + ticket.id + '/check-in'
+  const body = report(ticket.id)
+  await ticket.set({ status: 'ASSIGNED', assignedTo: 'other', location, reportAttemptCount: 0 })
+  assert.equal((await post(path, check, 'DISPATCHER')).status, 403)
+  assert.equal((await post(path, check)).body.error.code, 'ACCOUNT_INACTIVE')
+  await tech.set({ isActive: true })
+  assert.equal((await post(path, check)).body.error.code, 'NOT_ASSIGNED_TO_YOU')
+  await ticket.update({ assignedTo: tech.id })
+  assert.equal((await post('reports', body)).status, 409)
+  assert.equal((await post(path, { ...check, accuracy: 75 })).status, 422)
+  assert.equal((await ticket.get()).data().status, 'ASSIGNED')
+  const accepted = await post(path, check)
+  assert.equal(accepted.body.status, 'IN_PROGRESS')
+  assert.deepEqual(await post(path, check), accepted)
+  assert.equal((await post(path, { ...check, clientEventId: randomUUID() })).status, 409)
+  assert.equal((await post('reports', body)).body.error.code, 'PHOTO_NOT_FOUND')
+  async function upload(data) {
+    for (const p of data.photos) await bucket.file(p.storagePath).save(bytes, { contentType: 'image/jpeg' })
+  }
+  await upload(body)
+  const invalid = structuredClone(body)
+  invalid.photos[1].sha256 = '0'.repeat(64)
+  assert.equal((await post('reports', invalid)).body.error.code, 'PHOTO_HASH_MISMATCH')
+  assert.equal((await ticket.get()).data().status, 'IN_PROGRESS')
+  const first = await post('reports', body)
+  assert.equal(first.status, 201)
+  assert.equal(first.body.ticketStatus, 'PENDING_REVIEW')
+  assert.deepEqual(await post('reports', body), { status: 200, body: first.body })
+  assert.equal((await ticket.get()).data().reportAttemptCount, 1)
+  assert.equal((await ticket.collection('events').get()).size, 2)
+  await db.collection('reports').doc(body.clientReportId).update({ status: 'REJECTED', reviewedAt: Timestamp.now() })
+  await ticket.update({ status: 'REJECTED' })
+  const second = report(ticket.id)
+  await upload(second)
+  const redo = await post('reports', second)
+  assert.equal(redo.body.attempt, 2)
+  assert.ok(redo.body.flags.some(flag => flag.code === 'DUPLICATE_HASH'))
+  assert.equal((await ticket.get()).data().currentReportId, second.clientReportId)
+})

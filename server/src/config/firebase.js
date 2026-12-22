@@ -1,5 +1,6 @@
 const { initializeApp, applicationDefault } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
+const { getStorage } = require('firebase-admin/storage')
 const { getFirestore } = require('firebase-admin/firestore')
 
 function cloudProject(env) {
@@ -15,7 +16,8 @@ function cloudProject(env) {
 function connectFirebase() {
   const projectId = cloudProject(process.env)
   const app = initializeApp({ projectId, credential: applicationDefault() })
-  return { projectId, auth: getAuth(app), db: getFirestore(app) }
+  const bucket = getStorage(app).bucket(process.env.FIREBASE_STORAGE_BUCKET || projectId + '.firebasestorage.app')
+  return { projectId, auth: getAuth(app), db: getFirestore(app), bucket }
 }
 
 module.exports = { cloudProject, connectFirebase }

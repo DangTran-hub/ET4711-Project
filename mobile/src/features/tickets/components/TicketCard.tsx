@@ -27,9 +27,9 @@ function Deadline({ deadline }: { deadline: number }) {
   );
 }
 
-type Props = { job: Job; location?: Point; onPress: () => void };
+type Props = { job: Job; location?: Point; onPress: () => void; task?: { type: string; status: string } };
 
-export function TicketCard({ job, location, onPress }: Props) {
+export function TicketCard({ job, location, onPress, task }: Props) {
   const [backgroundColor, color, dot] = palette[job.status];
   const time = new Date(job.assignedAt);
   const distance = location && haversine(location, job.location);
@@ -60,6 +60,9 @@ export function TicketCard({ job, location, onPress }: Props) {
             </Text>
           </View>
         )}
+        {task && <Text style={s.muted}>{task.status === 'FAILED_PERMANENT' ? 'Lỗi đồng bộ'
+          : task.status === 'SYNCING' ? 'Đang gửi' : task.type === 'CHECK_IN'
+            ? 'Đã xác nhận, chờ đồng bộ' : 'Chờ đồng bộ'}</Text>}
         {job.status === 'ASSIGNED' && <Deadline deadline={job.slaDeadline} />}
         {job.rejectReason && (
           <View style={[s.badge, { backgroundColor, flexShrink: 1 }]}>

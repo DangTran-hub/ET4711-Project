@@ -16,6 +16,9 @@ export type Job = {
   location: Point;
   status: Status;
   assignedAt: number;
+  createdAt: number;
+  slaMinutes: number;
+  currentReportId: string | null;
   slaDeadline: number;
   rejectReason?: string;
 };

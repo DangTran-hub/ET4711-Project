@@ -1,6 +1,6 @@
 const { ApiError } = require('../apiError')
 
-function requireDispatcher(auth) {
+function requireRole(auth, role) {
   return async (req, res, next) => {
     const token = /^Bearer (\S+)$/i.exec(req.get('authorization') || '')?.[1]
     if (!token) throw new ApiError(401, 'UNAUTHENTICATED', 'Missing token.')
@@ -15,12 +15,12 @@ function requireDispatcher(auth) {
         'auth/invalid-id-token', 'auth/user-not-found'].includes(error.code)) throw error
       throw new ApiError(401, 'UNAUTHENTICATED', 'Invalid token.')
     }
-    if (claims.role !== 'DISPATCHER') {
-      throw new ApiError(403, 'FORBIDDEN_ROLE', 'Dispatcher access required.')
+    if (claims.role !== role) {
+      throw new ApiError(403, 'FORBIDDEN_ROLE', 'Insufficient permissions.')
     }
     req.actorUid = claims.uid
     next()
   }
 }
 
-module.exports = { requireDispatcher }
+module.exports = { requireDispatcher: auth => requireRole(auth, 'DISPATCHER'), requireRole }

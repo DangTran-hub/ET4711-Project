@@ -1,6 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import {
   ActivityIndicator, Alert, FlatList, Linking, Pressable, ScrollView,
   StyleSheet, Text, View,
@@ -22,7 +23,8 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
   const accuracy = fix?.accuracy;
   const gps = accuracy == null ? 'Đang tìm GPS'
     : `GPS ${accuracy <= GPS_MAX_ACCURACY_M ? 'Đạt' : 'Yếu'} (±${Math.round(accuracy)} m)`;
-  const account = () => Alert.alert('Tài khoản', duty ? 'Đăng xuất sẽ không kết thúc ca trực.' : undefined, [
+  const account = () => queue.length ? Alert.alert('Còn công việc chưa đồng bộ', 'Vui lòng đồng bộ trước khi đăng xuất.')
+    : Alert.alert('Tài khoản', duty ? 'Đăng xuất sẽ không kết thúc ca trực.' : undefined, [
     { text: 'Đóng' }, { text: 'Đăng xuất', onPress: signOut },
   ]);
 
@@ -81,8 +83,8 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
             <Text style={[s.message, s.muted]}>Chưa có công việc</Text>}
           renderItem={({ item }) => (
             <TicketCard job={item} location={fix?.location}
-              onPress={() => Alert.alert('#' + item.id, [item.deviceName, item.siteName,
-                item.description, item.rejectReason].filter(Boolean).join('\n'))} />
+              task={queue.find(task => task.ticketId === item.id)}
+              onPress={() => router.push({ pathname: '/work', params: { id: item.id } })} />
           )} />
       </View>
       <View style={s.nav}>
@@ -91,7 +93,7 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
           <Text style={[s.label, { color: blue }]}>Công việc</Text>
         </Pressable>
         <Pressable style={s.tab} onPress={() => Alert.alert('Hàng đợi',
-          queue.map(task => '#' + task.ticketId + ' • ' + task.status).join('\n')
+          queue.map(task => '#' + task.ticketId + ' • ' + task.type + ' • ' + (task.lastErrorCode || task.status)).join('\n')
             || 'Không có công việc chờ đồng bộ.')}>
           <View>
             <Feather name="menu" size={22} color={gray} />
