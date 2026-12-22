@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { watchEvents, watchTechnician, watchTicket, watchTickets } from '../services/ticketReadService'
 
-function useSubscription(watch, id) {
+export function useSubscription(watch, id) {
   const [result, setResult] = useState({})
   useEffect(() => {
     if (!id) return

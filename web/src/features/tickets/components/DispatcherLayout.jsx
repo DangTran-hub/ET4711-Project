@@ -20,7 +20,7 @@ export default function DispatcherLayout({ children, logout, browse }) {
         </details>
       </header>
       <aside>
-        {browse && <Brand />}
+        <Brand />
         {items.map(([text, path], index) => (
           <div key={text} className={index === 0 ? 'primary' : undefined}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"

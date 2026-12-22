@@ -3,6 +3,7 @@ export const SLA_DEFAULT_MINUTES = 120
 export const SLA_MIN_MINUTES = 15
 export const SLA_MAX_MINUTES = 1440
 export const GEOFENCE_RADIUS_M = 100
+export const LOCATION_STALE_AFTER_S = 120
 
 export const STATUS_LABELS = {
   OPEN: 'Mới tạo',
