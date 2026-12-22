@@ -36,6 +36,14 @@ function parseTicket(body) {
   }
 }
 
+function assertArchivable(ticket) {
+  assertAssignable(ticket)
+  if (ticket.assignedTo !== null || ticket.assignedAt !== null) {
+    throw new ApiError(409, 'INVALID_STATE_TRANSITION', 'Ticket is not unassigned.',
+      { currentStatus: ticket.status })
+  }
+}
+
 function assertAssignable(ticket) {
   if (!ticket) throw new ApiError(404, 'NOT_FOUND', 'Ticket not found.')
   if (ticket.status !== 'OPEN' || ticket.assignedTo != null) {
@@ -44,4 +52,4 @@ function assertAssignable(ticket) {
   }
 }
 
-module.exports = { parseTicket, documentId, assertAssignable }
+module.exports = { parseTicket, documentId, assertAssignable, assertArchivable }

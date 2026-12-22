@@ -36,7 +36,7 @@
   outline-offset: 2px;
 }
 
-.dispatcher header, .dispatcher strong, .dispatcher aside div,
+.dispatcher header, .dispatcher strong, .dispatcher aside :is(div, button),
 .dispatcher :is(h1, h2), .ticket-form footer, .ticket-form .gps, .ticket-form .sla {
   display: flex;
   align-items: center;
@@ -67,7 +67,8 @@
 
 .dispatcher aside { border-right: var(--line); padding: 0 .875rem; }
 .dispatcher aside strong { height: 5rem; padding-left: .9rem; font-size: 1.375rem; }
-.dispatcher aside div {
+.dispatcher aside :is(div, button) {
+  width: 100%;
   font-size: .9375rem;
   height: 2.625rem;
   margin-bottom: .375rem;
@@ -76,8 +77,26 @@
   color: #40516a;
   font-weight: 500;
 }
-.dispatcher aside div svg { width: 1.25rem; color: var(--muted); }
-.dispatcher aside .primary svg { color: white; }
+.dispatcher aside button:not(.primary) { background: transparent; }
+.dispatcher aside button:not(.primary):hover { background: #eaf0fa; border-radius: .5rem; }
+.dispatcher aside :is(div, button) svg { width: 1.25rem; color: var(--muted); }
+.dispatcher aside .primary, .dispatcher aside .primary svg { color: white; }
+.dispatcher aside .create-ticket {
+  justify-content: center;
+  gap: .4rem;
+  padding: 0 .5rem;
+  margin-bottom: 1rem;
+  font-size: .875rem;
+  font-weight: 590;
+  white-space: nowrap;
+}
+.dispatcher aside :is(button, div):not(.primary)[aria-current] {
+  background: #e6efff;
+  color: #194fc9;
+  font-weight: 600;
+  border-radius: .5rem;
+}
+.dispatcher aside [aria-current] svg { color: inherit; }
 .dispatcher main, .ticket-form { display: flex; flex-direction: column; background: white; }
 .dispatcher main > p { padding: 0 1.45em; }
 
@@ -187,6 +206,10 @@
 @media (max-width: 1020px) {
   .dispatcher { grid-template-columns: minmax(0, 1fr); }
   .dispatcher aside { display: none; }
+  .ticket-browser aside { display: block; grid-row: 2; padding: 1rem 1rem 0; border: 0; }
+  .ticket-browser aside > :not(.create-ticket) { display: none; }
+  .ticket-browser aside .create-ticket { width: auto; padding: 0 1rem; margin: 0; }
+  .dispatcher.ticket-browser { grid-template-rows: 3.0625rem auto 1fr; }
   .ticket-editor { grid-template-columns: 1fr max(410px, 45%); }
 }
 

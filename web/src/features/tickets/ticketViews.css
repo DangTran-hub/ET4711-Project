@@ -15,6 +15,15 @@
   color: var(--muted);
   background: transparent;
 }
+.ticket-browser h1 .archive-ticket {
+  width: auto;
+  padding: .625em 1em;
+  color: #a53624;
+  font: 560 .875rem/1.45 'Inter Variable', sans-serif;
+  border: 1px solid #efc8c2;
+  border-radius: .5rem;
+  white-space: nowrap;
+}
 .ticket-back svg { display: block; }
 .ticket-browser h2 { min-height: 3.25rem; padding: 0 1.2rem; }
 [data-status] { --ink: #485975; --tint: #edf1f7; }

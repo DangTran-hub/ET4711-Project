@@ -1,25 +1,24 @@
 import { useTickets } from '../hooks/useTickets'
 import { STATUS_LABELS } from '../config'
 import TicketStatus from './TicketStatus'
+import { matchesQueue } from '../dispatch'
 
-export default function TicketList({ filter, setFilter, openTicket, onCreate }) {
+export default function TicketList({ filter, setFilter, openTicket, dispatching }) {
   const { data, error } = useTickets()
-  const tickets = data?.filter(ticket => filter === 'ALL' || ticket.status === filter)
+  const tickets = data?.filter(ticket => matchesQueue(ticket, filter, dispatching))
 
   return (
     <>
-      <h1>Điều phối sự cố
-        <button className="primary" onClick={onCreate}>Tạo phiếu sự cố mới</button>
-      </h1>
-      <div className="ticket-filters" role="group" aria-label="Trạng thái">
+      <h1>{dispatching ? 'Giao việc · Chọn phiếu chưa giao' : 'Danh sách sự cố'}</h1>
+      {!dispatching && <div className="ticket-filters" role="group" aria-label="Trạng thái">
         {Object.entries({ ALL: 'Tất cả', ...STATUS_LABELS }).map(([status, label]) => (
           <button key={status} data-status={status} aria-pressed={filter === status}
             onClick={() => setFilter(status)}>{label}</button>
         ))}
-      </div>
+      </div>}
       {error ? <p role="alert">Không tải được danh sách phiếu.</p>
         : !tickets ? <p role="status">Đang tải phiếu…</p>
-        : !tickets.length ? <p role="status">Chưa có phiếu phù hợp.</p>
+        : !tickets.length ? <p role="status">{dispatching ? 'Không có phiếu nào chờ giao.' : 'Chưa có phiếu phù hợp.'}</p>
         : <div className="ticket-list">
           {tickets.map(ticket => (
             <button key={ticket.id} onClick={() => openTicket(ticket.id)}>

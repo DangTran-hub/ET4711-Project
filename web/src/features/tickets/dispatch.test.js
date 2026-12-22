@@ -1,7 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildRoster, distanceMeters, filterRoster, signalLost } from './dispatch.js'
+import { buildRoster, distanceMeters, filterRoster, matchesQueue, signalLost } from './dispatch.js'
 import { LOCATION_STALE_AFTER_S } from './config.js'
+
+test('dispatch excludes assigned and archived tickets, archive has a separate filter', () => {
+  const ticket = { status: 'OPEN', assignedTo: null, assignedAt: null }
+  assert.equal(matchesQueue(ticket, 'ALL', true), true)
+  for (const patch of [{ assignedTo: 'tech' }, { assignedAt: 1 }, { status: 'ASSIGNED' }, { status: 'ARCHIVED' }]) {
+    assert.equal(matchesQueue({ ...ticket, ...patch }, 'ALL', true), false)
+  }
+  const archived = { status: 'ARCHIVED' }
+  assert.equal(matchesQueue(archived, 'ALL', false), false)
+  assert.equal(matchesQueue(archived, 'ARCHIVED', false), true)
+})
 
 const site = { lat: 0, lng: 0 }
 

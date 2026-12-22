@@ -1,5 +1,14 @@
 import { LOCATION_STALE_AFTER_S } from './config.js'
 
+export function isUnassigned(ticket) {
+  return ticket?.status === 'OPEN' && ticket.assignedTo === null && ticket.assignedAt === null
+}
+
+export function matchesQueue(ticket, filter, dispatching) {
+  if (dispatching) return isUnassigned(ticket)
+  return filter === 'ALL' ? ticket.status !== 'ARCHIVED' : ticket.status === filter
+}
+
 export function distanceMeters(a, b) {
   if (!b) return null
   const rad = Math.PI / 180

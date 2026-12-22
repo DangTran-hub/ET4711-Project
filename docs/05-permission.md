@@ -43,7 +43,7 @@ Notes:
 ## API
 | Endpoint | TECHNICIAN | DISPATCHER |
 |---|---|---|
-| `POST /tickets`, `/tickets/:id/assign` | | ✔ |
+| `POST /tickets`, `/tickets/:id/assign`, `/tickets/:id/archive` | | ✔ |
 | `POST /tickets/:id/check-in` | ✔ (assigned) | |
 | `POST /reports` | ✔ (assigned) | |
 | `POST /reports/:id/approve`, `/reject` | | ✔ |

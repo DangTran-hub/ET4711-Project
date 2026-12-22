@@ -20,6 +20,8 @@ or requests rework. Goals: (1) work without a network connection, (2) reduce fak
 2. The dispatcher views the list of on-duty technicians and assigns the ticket to one person. Status becomes `ASSIGNED`;
    the system sends a push notification (FCM) to that technician's device.
 
+Before assignment, a dispatcher may confirm archiving an unassigned `OPEN` ticket. The web removes it from active lists and keeps its history available under the archive filter. No permanent deletion or restoration is supported.
+
 Completion criteria: the new ticket appears immediately in the web list; only on-duty technicians can be selected;
 after assignment, the ticket shows in the "My jobs" list on mobile and the device receives the notification.
 

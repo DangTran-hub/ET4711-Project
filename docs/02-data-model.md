@@ -26,7 +26,7 @@
 | `description` | string | yes | Fault description |
 | `siteName` | string \| null | yes | Station/store name (label, optional) |
 | `location` | `{lat, lng}` | yes | Incident location, picked on the map |
-| `status` | enum | yes | `OPEN, ASSIGNED, IN_PROGRESS, PENDING_REVIEW, REJECTED, APPROVED` |
+| `status` | enum | yes | `OPEN, ASSIGNED, IN_PROGRESS, PENDING_REVIEW, REJECTED, APPROVED, ARCHIVED` |
 | `slaMinutes` | number | yes | Committed time entered by the dispatcher |
 | `slaDeadline` | Timestamp | yes | `createdAt + slaMinutes` (computed once, never changes) |
 | `assignedTo` | string (uid) \| null | yes | |
@@ -70,7 +70,7 @@ Example:
 ## Subcollection `tickets/{ticketId}/events`  (log, server-only, append-only)
 | Field | Type | Meaning |
 |---|---|---|
-| `type` | enum | `CREATED, ASSIGNED, CHECKED_IN, SUBMITTED, APPROVED, REJECTED, ESCALATED` |
+| `type` | enum | `CREATED, ASSIGNED, CHECKED_IN, SUBMITTED, APPROVED, REJECTED, ESCALATED, ARCHIVED` |
 | `fromStatus` / `toStatus` | enum \| null | |
 | `actorUid` | string \| null | null if done by the system |
 | `at` | Timestamp | Server time |

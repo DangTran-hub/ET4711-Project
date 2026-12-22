@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 export default function useSla(ticket) {
   const [now, setNow] = useState(Date.now)
-  const closed = ticket.status === 'APPROVED' || ticket.status === 'PENDING_REVIEW'
+  const closed = ['APPROVED', 'PENDING_REVIEW', 'ARCHIVED'].includes(ticket.status)
   useEffect(() => {
     if (closed) return
     const timer = setInterval(() => setNow(Date.now()), 10000)

@@ -1,6 +1,6 @@
 const { Timestamp } = require('firebase-admin/firestore')
 const { ApiError } = require('../../apiError')
-const { assertAssignable } = require('./ticketValidation')
+const { assertAssignable, assertArchivable } = require('./ticketValidation')
 
 async function checkActor(tx, db, uid) {
   const profile = await tx.get(db.collection('users').doc(uid))
@@ -71,4 +71,16 @@ async function assignTicket({ db, auth }, actorUid, ticketId, technicianUid) {
   return { ticketId, status: 'ASSIGNED', assignedTo: technicianUid, notificationSent: false }
 }
 
-module.exports = { createTicket, assignTicket }
+async function archiveTicket(db, actorUid, ticketId) {
+  const ref = db.collection('tickets').doc(ticketId)
+  await db.runTransaction(async tx => {
+    await checkActor(tx, db, actorUid)
+    assertArchivable((await tx.get(ref)).data())
+    const at = Timestamp.now()
+    tx.update(ref, { status: 'ARCHIVED', updatedAt: at })
+    appendEvent(tx, ref, actorUid, at, 'ARCHIVED', 'OPEN', 'ARCHIVED')
+  })
+  return { ticketId, status: 'ARCHIVED' }
+}
+
+module.exports = { createTicket, assignTicket, archiveTicket }

@@ -4,10 +4,14 @@ import TicketForm from './components/TicketForm'
 import useCreateTicket from './hooks/useCreateTicket'
 import { GEOFENCE_RADIUS_M } from './config'
 
-function TicketEditor({ onClose, onCreated }) {
+export default function CreateTicketPage({ logout, onClose, onCreated, onDispatch }) {
   const draft = useCreateTicket(onCreated)
+  function leaveDraft(navigate) {
+    if (!draft.saving && window.confirm('Bỏ phiếu đang soạn?')) navigate()
+  }
   return (
-    <>
+    <DispatcherLayout logout={logout} onBrowse={() => leaveDraft(onClose)}
+      onDispatch={() => leaveDraft(onDispatch)}>
       <h1>
         Tạo phiếu sự cố mới
         <button aria-label="Đóng" disabled={draft.saving} onClick={onClose}>×</button>
@@ -17,14 +21,6 @@ function TicketEditor({ onClose, onCreated }) {
           onPlaceSelect={draft.selectPlace} radius={GEOFENCE_RADIUS_M} />
         <TicketForm draft={draft} onClose={onClose} />
       </div>
-    </>
-  )
-}
-
-export default function CreateTicketPage({ logout, onClose, onCreated }) {
-  return (
-    <DispatcherLayout logout={logout}>
-      <TicketEditor onClose={onClose} onCreated={onCreated} />
     </DispatcherLayout>
   )
 }

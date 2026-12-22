@@ -1,5 +1,5 @@
 const items = [
-  ['Điều phối sự cố', 'M13 2 3 14h8l-1 8 11-12h-9Z'],
+  ['Danh sách sự cố', 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11'],
   ['Nghiệm thu', 'M8 4H4v18h16V4h-4M8 2h8v4H8ZM8 13l3 3 5-5'],
   ['Giao việc', 'M8 4H4v18h16V4h-4M8 2h8v4H8ZM8 12h8m-8 5h7'],
   ['Kỹ thuật viên', 'M2 21v-2q0-5 7-5t7 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3q7 4 0 8m2 4q4 1 4 6'],
@@ -8,7 +8,7 @@ const items = [
   ['Cài đặt', 'M10 2h4l1 3 4-1 2 4-2 3v2l2 3-2 4-4-1-1 3h-4l-1-3-4 1-2-4 2-3v-2L3 8l2-4 4 1ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
 ]
 
-export default function DispatcherLayout({ children, logout, browse }) {
+export default function DispatcherLayout({ children, logout, browse, onDispatch, onBrowse, dispatching, onCreate }) {
   return (
     <div className={browse ? 'dispatcher ticket-browser' : 'dispatcher'}>
       <header>
@@ -21,15 +21,28 @@ export default function DispatcherLayout({ children, logout, browse }) {
       </header>
       <aside>
         <Brand />
-        {items.map(([text, path], index) => (
-          <div key={text} className={index === 0 ? 'primary' : undefined}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-              strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-              <path d={path} />
-            </svg>
-            {text}
-          </div>
-        ))}
+        <button className="primary create-ticket" onClick={onCreate} disabled={!onCreate}
+          aria-current={!browse ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Tạo phiếu sự cố mới
+        </button>
+        {items.map(([text, path], index) => {
+          const action = index === 2 ? onDispatch : index === 0 ? onBrowse : undefined
+          const Item = action ? 'button' : 'div'
+          const active = browse && index === (dispatching ? 2 : 0)
+          return (
+            <Item key={text} onClick={action}
+              aria-current={active ? 'page' : undefined}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+                strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                <path d={path} />
+              </svg>
+              {text}
+            </Item>
+          )
+        })}
       </aside>
       <main>{children}</main>
     </div>

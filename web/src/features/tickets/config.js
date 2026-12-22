@@ -12,6 +12,7 @@ export const STATUS_LABELS = {
   REJECTED: 'Cần làm lại',
   PENDING_REVIEW: 'Chờ duyệt',
   APPROVED: 'Đã duyệt',
+  ARCHIVED: 'Đã lưu trữ',
 }
 
 export const DEFAULT_SITE = {

@@ -3,8 +3,8 @@ import { assignTicket } from '../services/ticketApi'
 import { refreshTicket } from '../services/ticketReadService'
 import { signalLost } from '../dispatch'
 
-export default function useAssignment(id) {
-  const [open, setOpen] = useState(false)
+export default function useAssignment(id, initiallyOpen = false) {
+  const [open, setOpen] = useState(initiallyOpen)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')

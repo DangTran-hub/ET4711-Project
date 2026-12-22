@@ -5,6 +5,8 @@
 stateDiagram-v2
     [*] --> OPEN
     OPEN --> ASSIGNED
+    OPEN --> ARCHIVED
+    ARCHIVED --> [*]
     ASSIGNED --> IN_PROGRESS
     IN_PROGRESS --> PENDING_REVIEW
     PENDING_REVIEW --> APPROVED
@@ -19,6 +21,7 @@ Any state transition NOT in the table is rejected by the server with `409 INVALI
 | From | To | Who | Condition | Endpoint | Effect |
 |---|---|---|---|---|---|
 | (new) | `OPEN` | DISPATCHER | Has valid `deviceName`, `description`, `location`, `slaMinutes` | `POST /tickets` | |
+| `OPEN` | `ARCHIVED` | DISPATCHER | Unassigned, confirmed | `POST /tickets/:id/archive` | Keep ticket and append audit event |
 | `OPEN` | `ASSIGNED` | DISPATCHER | Assignee is a `TECHNICIAN`, `isActive`, `isOnDuty` | `POST /tickets/:id/assign` | Send FCM `TICKET_ASSIGNED` |
 | `ASSIGNED` | `IN_PROGRESS` | Assigned TECHNICIAN | Server recalculates: distance ≤ `GEOFENCE_RADIUS_M`, `accuracy` ≤ `GPS_MAX_ACCURACY_M` | `POST /tickets/:id/check-in` | Record `checkinAt`, `checkinReceivedAt`, `checkinDistanceM` |
 | `IN_PROGRESS` | `PENDING_REVIEW` | Assigned TECHNICIAN | Valid report (enough BEFORE/AFTER photos) | `POST /reports` | |
@@ -30,7 +33,7 @@ Notes:
 - Redoing work after `REJECTED` needs no new check-in and has no intermediate state: the technician submits a new report directly.
 - `APPROVED` is the final state, with no further transitions and no one can edit it (Security Rules + API both block it).
 - A technician can have multiple tickets at the same time.
-- Every state except `APPROVED` has a way out, so no ticket gets stuck permanently in the normal flow.
+- `ARCHIVED` is terminal. Assignment and archiving compete in transactions on the same ticket. Only one can succeed.
 
 ## Edge cases and decisions
 | Situation | Decision |

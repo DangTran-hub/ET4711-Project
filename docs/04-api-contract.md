@@ -62,6 +62,12 @@ Check-in and report requests include a boolean `wasDelayedOffline` set by the mo
 ```
 → 201 `{ "ticketId", "status": "OPEN", "slaDeadline" }`. Errors: 400 (e.g. `slaMinutes` outside [`SLA_MIN_MINUTES`, `SLA_MAX_MINUTES`]).
 
+### POST /api/v1/tickets/:ticketId/archive  (DISPATCHER)
+Body: `{ "confirmTicketId": "..." }` matching the path ID after dispatcher confirmation.
+→ 200 `{ "ticketId", "status": "ARCHIVED" }`
+Errors: 400 for missing or mismatched confirmation, 404 for missing ticket, 409 unless `OPEN` with null `assignedTo` and `assignedAt`.
+In one transaction check the active dispatcher and ticket, update status and `updatedAt`, and append an `ARCHIVED` event with actor and server time. Retain all existing records.
+
 ### POST /api/v1/tickets/:ticketId/assign  (DISPATCHER)
 Body: `{ "technicianUid": "..." }`
 → 200 `{ "ticketId", "status": "ASSIGNED", "assignedTo", "notificationSent": true }`

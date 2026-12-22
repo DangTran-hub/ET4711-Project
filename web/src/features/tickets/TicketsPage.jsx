@@ -8,22 +8,25 @@ import './tickets.css'
 import './ticketViews.css'
 
 export default function TicketsPage({ logout }) {
-  const { ticketId, openTicket } = useTicketRoute()
-  const [editing, setEditing] = useState(false)
+  const { ticketId, openTicket, dispatching, openDispatch, assign, editing, openCreate } = useTicketRoute()
   const [filter, setFilter] = useState('ALL')
 
-  if (editing && !ticketId) {
-    return <CreateTicketPage logout={logout} onClose={() => setEditing(false)} onCreated={id => {
-      setEditing(false)
+  if (ticketId) {
+    return <TicketDetail key={ticketId} id={ticketId} logout={logout} assign={assign}
+      onCreate={openCreate} onDispatch={openDispatch} onBrowse={() => openTicket(null)} />
+  }
+
+  if (editing) {
+    return <CreateTicketPage logout={logout} onDispatch={openDispatch} onClose={() => openTicket(null)} onCreated={id => {
       setFilter('ALL')
       openTicket(id)
     }} />
   }
   return (
-    <DispatcherLayout logout={logout} browse>
-      {ticketId
-        ? <TicketDetail key={ticketId} id={ticketId} onBack={() => openTicket(null)} />
-        : <TicketList filter={filter} setFilter={setFilter} openTicket={openTicket} onCreate={() => setEditing(true)} />}
+    <DispatcherLayout logout={logout} browse dispatching={dispatching} onCreate={openCreate}
+      onBrowse={() => { setFilter('ALL'); if (dispatching) openTicket(null) }}
+      onDispatch={dispatching ? undefined : openDispatch}>
+      <TicketList filter={filter} setFilter={setFilter} openTicket={openTicket} dispatching={dispatching} />
     </DispatcherLayout>
   )
 }

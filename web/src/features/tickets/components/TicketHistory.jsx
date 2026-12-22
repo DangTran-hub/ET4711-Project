@@ -1,5 +1,6 @@
 const EVENT_LABELS = {
   CREATED: 'Tạo phiếu',
+  ARCHIVED: 'Đã lưu trữ phiếu',
   ASSIGNED: 'Đã giao việc',
   CHECKED_IN: 'Kỹ thuật viên đến hiện trường',
   SUBMITTED: 'Chờ nghiệm thu',
