@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { initializeAuth, inMemoryPersistence } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore/lite';
+import { initializeFirestore, memoryLocalCache } from 'firebase/firestore';
 
 const config = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -12,7 +12,7 @@ function createClient() {
   const app = getApps().length ? getApp() : initializeApp(config);
   return {
     auth: initializeAuth(app, { persistence: inMemoryPersistence }),
-    db: getFirestore(app),
+    db: initializeFirestore(app, { localCache: memoryLocalCache() }),
   };
 }
 

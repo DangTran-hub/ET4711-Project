@@ -5,21 +5,19 @@ export function useLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
+  const [uid, setUid] = useState<string | null>(null);
   const [error, setError] = useState('');
 
   async function submit() {
     if (busy) return;
-    if (!signedIn && (!email.trim() || !password)) {
+    if (!email.trim() || !password) {
       setError('Vui lòng nhập email và mật khẩu.');
       return;
     }
     setBusy(true);
     setError('');
     try {
-      if (signedIn) await logout();
-      else await login(email.trim(), password);
-      setSignedIn(!signedIn);
+      setUid(await login(email.trim(), password));
       setPassword('');
     } catch (cause) {
       setError(cause instanceof LoginError
@@ -29,5 +27,10 @@ export function useLogin() {
     }
   }
 
-  return { email, setEmail, password, setPassword, busy, signedIn, error, submit };
+  async function signOut() {
+    await logout();
+    setUid(null);
+  }
+
+  return { email, setEmail, password, setPassword, busy, uid, signOut, error, submit };
 }

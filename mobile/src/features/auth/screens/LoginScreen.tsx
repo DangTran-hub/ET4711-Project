@@ -8,12 +8,12 @@ import { StatusBar } from 'expo-status-bar';
 import { LoginIcon } from '../components/LoginIcon';
 import { useLogin } from '../hooks/useLogin';
 
-export function LoginScreen() {
+export function LoginScreen({ session }: { session: ReturnType<typeof useLogin> }) {
   const { width } = useWindowDimensions();
   const styles = makeStyles(Math.min(width, 460) / 420);
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [visible, setVisible] = useState(false);
-  const { email, setEmail, password, setPassword, busy, error, signedIn, submit } = useLogin();
+  const { email, setEmail, password, setPassword, busy, error, submit } = session;
   const iconSize = styles.icon.width;
 
   return (
@@ -24,55 +24,51 @@ export function LoginScreen() {
           <LoginIcon name="tower" size={styles.tower.width} />
           <Text style={styles.brand}>TrạmLink</Text>
           <Text accessibilityRole="header" style={styles.heading}>
-            {signedIn ? 'Đăng nhập thành công' : 'Đăng nhập Kỹ thuật viên'}
+            Đăng nhập Kỹ thuật viên
           </Text>
-          {!signedIn && (
-            <>
-              <View style={styles.field}>
-                <LoginIcon name="mail" size={iconSize} />
-                <TextInput
-                  accessibilityLabel="Email"
-                  placeholder="Email"
-                  placeholderTextColor="#505969"
-                  style={styles.input}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="email"
-                  keyboardType="email-address"
-                  returnKeyType="next"
-                  onSubmitEditing={() => passwordInput.current?.focus()}
-                  editable={!busy}
-                  value={email}
-                  onChangeText={setEmail}
-                />
-              </View>
-              <View style={[styles.field, styles.password]}>
-                <LoginIcon name="lock" size={iconSize} />
-                <TextInput
-                  ref={passwordInput}
-                  accessibilityLabel="Mật khẩu"
-                  placeholder="Mật khẩu"
-                  placeholderTextColor="#505969"
-                  style={styles.input}
-                  autoCapitalize="none"
-                  autoComplete="current-password"
-                  secureTextEntry={!visible}
-                  returnKeyType="done"
-                  onSubmitEditing={submit}
-                  editable={!busy}
-                  value={password}
-                  onChangeText={setPassword}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  onPress={() => setVisible(!visible)}
-                  style={styles.toggle}>
-                  <LoginIcon name={visible ? 'visible' : 'hidden'} size={iconSize} />
-                </Pressable>
-              </View>
-            </>
-          )}
+          <View style={styles.field}>
+            <LoginIcon name="mail" size={iconSize} />
+            <TextInput
+              accessibilityLabel="Email"
+              placeholder="Email"
+              placeholderTextColor="#505969"
+              style={styles.input}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              keyboardType="email-address"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordInput.current?.focus()}
+              editable={!busy}
+              value={email}
+              onChangeText={setEmail}
+            />
+          </View>
+          <View style={[styles.field, styles.password]}>
+            <LoginIcon name="lock" size={iconSize} />
+            <TextInput
+              ref={passwordInput}
+              accessibilityLabel="Mật khẩu"
+              placeholder="Mật khẩu"
+              placeholderTextColor="#505969"
+              style={styles.input}
+              autoCapitalize="none"
+              autoComplete="current-password"
+              secureTextEntry={!visible}
+              returnKeyType="done"
+              onSubmitEditing={submit}
+              editable={!busy}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              onPress={() => setVisible(!visible)}
+              style={styles.toggle}>
+              <LoginIcon name={visible ? 'visible' : 'hidden'} size={iconSize} />
+            </Pressable>
+          </View>
           <View style={styles.feedback}>
             {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
           </View>
@@ -83,15 +79,13 @@ export function LoginScreen() {
             onPress={submit}
             style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
             {busy ? <ActivityIndicator color="white" /> : (
-              <Text style={styles.label}>{signedIn ? 'Đăng xuất' : 'Đăng nhập'}</Text>
+              <Text style={styles.label}>Đăng nhập</Text>
             )}
           </Pressable>
-          {!signedIn && (
-            <View style={styles.notice}>
-              <LoginIcon name="info" size={styles.info.width} />
-              <Text style={styles.note}>Lần đầu đăng nhập cần kết nối mạng</Text>
-            </View>
-          )}
+          <View style={styles.notice}>
+            <LoginIcon name="info" size={styles.info.width} />
+            <Text style={styles.note}>Lần đầu đăng nhập cần kết nối mạng</Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

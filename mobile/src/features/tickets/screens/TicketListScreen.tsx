@@ -1,0 +1,136 @@
+import Feather from '@expo/vector-icons/Feather';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { StatusBar } from 'expo-status-bar';
+import {
+  ActivityIndicator, Alert, FlatList, Linking, Pressable, ScrollView,
+  StyleSheet, Text, View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { GPS_MAX_ACCURACY_M } from '@/config/constants';
+import { palette, TicketCard } from '../components/TicketCard';
+import { useMyTickets } from '../hooks/useMyTickets';
+import { statuses, type Status } from '../jobs';
+
+const blue = '#285fe5';
+const green = '#20b687';
+const gray = '#606a7c';
+const filters = [undefined, ...Object.keys(statuses) as Status[]];
+
+export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () => Promise<void> }) {
+  const model = useMyTickets(uid);
+  const { queue, online, duty, fix, jobs, error, gpsError } = model;
+  const accuracy = fix?.accuracy;
+  const gps = accuracy == null ? 'Đang tìm GPS'
+    : `GPS ${accuracy <= GPS_MAX_ACCURACY_M ? 'Đạt' : 'Yếu'} (±${Math.round(accuracy)} m)`;
+  const account = () => Alert.alert('Tài khoản', duty ? 'Đăng xuất sẽ không kết thúc ca trực.' : undefined, [
+    { text: 'Đóng' }, { text: 'Đăng xuất', onPress: signOut },
+  ]);
+
+  return (
+    <SafeAreaView style={s.page}>
+      <StatusBar style="dark" />
+      <View style={s.header}>
+        <Text accessibilityRole="header" style={s.heading}>Công việc của tôi</Text>
+        <View style={[s.dot, { backgroundColor: online ? green : gray }]} />
+        <Text style={s.muted}>{online ? 'Trực tuyến' : 'Ngoại tuyến'}</Text>
+      </View>
+      <View style={s.main}>
+        <View style={s.shift}>
+          <View style={{ flex: 1, gap: 5 }}>
+            <Text style={s.title}>Ca trực</Text>
+            <Pressable disabled={!gpsError} onPress={() => Linking.openSettings()} style={s.row}>
+              <View style={[s.dot, { backgroundColor: duty ? green : gray }]} />
+              <Text style={[s.muted, gpsError && s.link]}>
+                {duty === undefined ? 'Đang tải…' : !duty ? 'Ngoài ca trực' : gpsError
+                  ? 'Bật GPS và cấp quyền vị trí' : online ? 'Đang trong ca • ' + gps : 'Đang trong ca'}
+              </Text>
+            </Pressable>
+          </View>
+          <Pressable accessibilityRole="switch" accessibilityLabel="Ca trực" hitSlop={8}
+            accessibilityState={{ checked: !!duty, disabled: model.disabled }}
+            disabled={model.disabled} onPress={model.toggle}
+            style={[s.switch, { backgroundColor: duty ? green : '#cdd3dc',
+              alignItems: duty ? 'flex-end' : 'flex-start', opacity: model.disabled ? 0.6 : 1 }]}>
+            <View style={s.thumb} />
+          </Pressable>
+        </View>
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
+            {filters.map(status => {
+              const selected = model.filter === status;
+              const [background, color] = palette[status ?? 'ASSIGNED'];
+              return (
+                <Pressable key={status ?? 'ALL'} accessibilityRole="button" accessibilityState={{ selected }}
+                  onPress={() => model.setFilter(status)}
+                  style={[s.filter, { backgroundColor: selected ? blue : background }]}>
+                  <Text style={[s.label, { color: selected ? 'white' : color }]}>
+                    {status ? statuses[status] : `Tất cả (${jobs?.length ?? 0})`}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+        {error && (
+          <Pressable style={s.message} onPress={model.retry}>
+            <Text style={s.muted}>{error}</Text><Text style={s.link}>Thử lại</Text>
+          </Pressable>
+        )}
+        <FlatList data={model.visible} keyExtractor={job => job.id}
+          ListEmptyComponent={error ? undefined : !jobs ? <ActivityIndicator color={blue} /> :
+            <Text style={[s.message, s.muted]}>Chưa có công việc</Text>}
+          renderItem={({ item }) => (
+            <TicketCard job={item} location={fix?.location}
+              onPress={() => Alert.alert('#' + item.id, [item.deviceName, item.siteName,
+                item.description, item.rejectReason].filter(Boolean).join('\n'))} />
+          )} />
+      </View>
+      <View style={s.nav}>
+        <Pressable style={s.tab} onPress={() => model.setFilter(undefined)}>
+          <View style={s.highlight}><MaterialCommunityIcons name="clipboard-list" color={blue} size={22} /></View>
+          <Text style={[s.label, { color: blue }]}>Công việc</Text>
+        </Pressable>
+        <Pressable style={s.tab} onPress={() => Alert.alert('Hàng đợi',
+          queue.map(task => '#' + task.ticketId + ' • ' + task.status).join('\n')
+            || 'Không có công việc chờ đồng bộ.')}>
+          <View>
+            <Feather name="menu" size={22} color={gray} />
+            {queue.length > 0 && <Text style={s.count}>{queue.length}</Text>}
+          </View>
+          <Text style={s.muted}>Hàng đợi{queue.length > 0 ? ` (${queue.length})` : ''}</Text>
+        </Pressable>
+        <Pressable style={s.tab} onPress={account}>
+          <Feather name="user" size={22} color={gray} /><Text style={s.muted}>Tài khoản</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  switch: { width: 50, padding: 2, borderRadius: 20 },
+  thumb: { width: 26, height: 26, borderRadius: 13, backgroundColor: 'white', elevation: 3 },
+  page: { flex: 1, backgroundColor: 'white' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, minHeight: 74, paddingTop: 14,
+    borderBottomWidth: 1, borderColor: '#dce0e6' },
+  heading: { fontSize: 21, fontWeight: '700', color: '#101727', flex: 1 },
+  main: { flex: 1, backgroundColor: '#f8f9fb' },
+  shift: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 11,
+    margin: 16, marginBottom: 0, backgroundColor: 'white', borderRadius: 12, borderWidth: 1,
+    borderColor: '#dfe2e7', elevation: 2, shadowColor: '#737989' },
+  title: { fontSize: 17, fontWeight: '500', color: '#101727' },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  dot: { height: 7, width: 7, borderRadius: 4, marginRight: 6 },
+  muted: { color: gray, fontSize: 12.5, flexShrink: 1 },
+  filters: { paddingHorizontal: 16, paddingVertical: 20, gap: 8 },
+  filter: { borderRadius: 20, paddingHorizontal: 9, minHeight: 30, justifyContent: 'center' },
+  label: { fontSize: 13, fontWeight: '500' },
+  message: { textAlign: 'center', alignItems: 'center', padding: 12 },
+  link: { color: blue, fontWeight: '500' },
+  count: { position: 'absolute', left: 21, top: -6, minWidth: 18, lineHeight: 18, borderRadius: 10,
+    backgroundColor: '#e8494e', color: 'white', textAlign: 'center', fontSize: 12 },
+  nav: { borderTopWidth: 1, borderColor: '#dde0e4', flexDirection: 'row', minHeight: 69 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 10, gap: 9 },
+  highlight: { width: 64, height: 30, borderRadius: 20, backgroundColor: '#edf3ff',
+    alignItems: 'center', justifyContent: 'center', marginBottom: -4 },
+});

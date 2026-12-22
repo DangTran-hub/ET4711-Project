@@ -1,6 +1,6 @@
 import { FirebaseError } from 'firebase/app';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore/lite';
+import { doc, getDoc } from 'firebase/firestore';
 import { getFirebase } from '@/lib/firebase';
 
 export class LoginError extends Error {
@@ -21,6 +21,7 @@ export async function login(email: string, password: string) {
     if (profile.data()?.isActive !== true) {
       throw new LoginError('Tài khoản chưa được kích hoạt.');
     }
+    return user.uid;
   } catch (error) {
     if (auth.currentUser) await signOut(auth);
     if (error instanceof FirebaseError) {

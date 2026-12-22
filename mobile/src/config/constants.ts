@@ -1,0 +1,4 @@
+export const GPS_MAX_ACCURACY_M = 50;
+export const LOCATION_MIN_INTERVAL_S = 20;
+export const LOCATION_MIN_DISTANCE_M = 50;
+export const GEOFENCE_WATCH_INTERVAL_MS = 3000;
