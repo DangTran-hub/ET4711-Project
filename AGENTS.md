@@ -42,3 +42,6 @@ An offline-first system for dispatching and acceptance of on-site maintenance wo
 * Time: Firestore Timestamp, UTC. The API uses ISO 8601 UTC strings.
 * Distance: meters. Compass bearing: degrees 0-360, 0 = North.
 * Commits: "feat(mobile): geofence check-in", "fix(server): ..."
+
+## Suggestions
+* After complete any functionality in `PLAN.md`, tick on this like a completed milestone.

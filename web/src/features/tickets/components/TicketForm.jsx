@@ -18,16 +18,14 @@ function SlaControl({ value, onChange }) {
 }
 
 export default function TicketForm({ draft, onClose }) {
-  const { location, setLocation, slaMinutes, setSlaMinutes, saving, error, submit } = draft
+  const { location, siteName, changeSiteName, slaMinutes, setSlaMinutes, saving, error, submit } = draft
   return (
     <form className="ticket-form" onSubmit={submit}>
       <h2>Tạo phiếu sự cố mới</h2>
       <fieldset disabled={saving}>
         <label className="ticket-row dropdown">Trạm / Mã trạm
-          <input className="ticket-control" name="siteName" list="sites" defaultValue={DEFAULT_SITE.siteName}
-            onChange={event => {
-              if (event.target.value === DEFAULT_SITE.siteName) setLocation(DEFAULT_SITE.location)
-            }} />
+          <input className="ticket-control" name="siteName" list="sites" value={siteName}
+            onChange={event => changeSiteName(event.target.value)} />
           <datalist id="sites"><option value={DEFAULT_SITE.siteName} /></datalist>
         </label>
         <label className="ticket-row dropdown">Thiết bị

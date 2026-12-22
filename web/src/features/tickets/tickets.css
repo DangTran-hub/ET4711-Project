@@ -78,7 +78,7 @@
 .dispatcher h1 .primary { font: inherit; font-size: .82em; width: auto; padding: .55em 1em; }
 .ticket-editor { display: grid; grid-template-columns: 56% 44%; flex: 1; }
 .location-map { position: relative; isolation: isolate; }
-.location-map > div { position: absolute; inset: 0; cursor: crosshair; }
+.location-map > .leaflet-container { position: absolute; inset: 0; cursor: crosshair; }
 .location-map .leaflet-container { background: #b6d8ff; }
 .location-map .leaflet-tile-pane {
   filter: grayscale(.55) contrast(.57) brightness(1.28);
@@ -86,7 +86,7 @@
 }
 .location-map .leaflet-control-zoom { margin: 1.2em; border: 0; }
 .location-map .leaflet-control-zoom a { width: 27px; height: 27px; line-height: 27px; color: #39414a; }
-.location-map [role=status] {
+.location-map > [role=status] {
   position: absolute;
   top: 1em;
   left: 50%;
@@ -95,6 +95,7 @@
   padding: .4em;
   z-index: 1000;
 }
+.ticket-editor .location-map > [role=status] { top: 4.5em; }
 
 .ticket-form { border-left: var(--line); min-width: 0; }
 .ticket-form h2 { min-height: 2.917em; }

@@ -11,9 +11,26 @@ function errorText(error) {
 
 export default function useCreateTicket(onCreated) {
   const [location, setLocation] = useState(DEFAULT_SITE.location)
+  const [suggestedName, setSuggestedName] = useState(DEFAULT_SITE.siteName)
+  const [customName, setCustomName] = useState('')
   const [slaMinutes, setSlaMinutes] = useState(SLA_DEFAULT_MINUTES)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  function selectPlace({ title, location }) {
+    setSuggestedName(title)
+    setLocation(location)
+  }
+
+  function changeSiteName(value) {
+    if (value === DEFAULT_SITE.siteName) {
+      selectPlace({ title: value, location: DEFAULT_SITE.location })
+      setCustomName('')
+    } else {
+      setCustomName(value)
+      setSuggestedName('')
+    }
+  }
 
   async function submit(event) {
     event.preventDefault()
@@ -42,5 +59,8 @@ export default function useCreateTicket(onCreated) {
     }
   }
 
-  return { location, setLocation, slaMinutes, setSlaMinutes, saving, error, submit }
+  return {
+    location, setLocation, selectPlace, siteName: customName || suggestedName, changeSiteName,
+    slaMinutes, setSlaMinutes, saving, error, submit,
+  }
 }

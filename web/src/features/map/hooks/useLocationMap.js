@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
+const PICK_ZOOM = 16.5
+
 export default function useLocationMap(location, onPick, radius) {
   const container = useRef(null)
   const layers = useRef(null)
@@ -52,10 +54,15 @@ export default function useLocationMap(location, onPick, radius) {
 
   useEffect(() => {
     const { map, marker, circle } = layers.current
-    map.setView(location, map.getZoom() ?? (onPick ? 16.5 : 16))
+    map.setView(location, map.getZoom() ?? (onPick ? PICK_ZOOM : 16))
     circle.setLatLng(location).addTo(map)
     marker.setLatLng(location).addTo(map)
   }, [location, onPick, radius])
 
-  return { container, status }
+  function focusPlace(point) {
+    const { map } = layers.current
+    map.setView(point, Math.max(map.getZoom(), PICK_ZOOM), { animate: false })
+  }
+
+  return { container, status, focusPlace }
 }

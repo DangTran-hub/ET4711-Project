@@ -13,7 +13,8 @@ function TicketEditor({ onClose, onCreated }) {
         <button aria-label="Đóng" disabled={draft.saving} onClick={onClose}>×</button>
       </h1>
       <div className="ticket-editor">
-        <LocationMap location={draft.location} onPick={draft.setLocation} radius={GEOFENCE_RADIUS_M} />
+        <LocationMap location={draft.location} onPick={draft.setLocation}
+          onPlaceSelect={draft.selectPlace} radius={GEOFENCE_RADIUS_M} />
         <TicketForm draft={draft} onClose={onClose} />
       </div>
     </>
