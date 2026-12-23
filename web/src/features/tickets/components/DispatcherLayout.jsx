@@ -8,9 +8,9 @@ const items = [
   ['Cài đặt', 'M10 2h4l1 3 4-1 2 4-2 3v2l2 3-2 4-4-1-1 3h-4l-1-3-4 1-2-4 2-3v-2L3 8l2-4 4 1ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
 ]
 
-export default function DispatcherLayout({ children, logout, browse, onDispatch, onBrowse, dispatching, onCreate, review, reviewing }) {
+export default function DispatcherLayout({ children, logout, browse, technicians, onTechnicians, onDispatch, onBrowse, dispatching, onCreate, review, reviewing }) {
   return (
-    <div className={reviewing ? 'dispatcher review-layout' : browse ? 'dispatcher ticket-browser' : 'dispatcher'}>
+    <div className={technicians ? 'dispatcher ticket-browser technician-browser' : reviewing ? 'dispatcher review-layout' : browse ? 'dispatcher ticket-browser' : 'dispatcher'}>
       <header>
         <Brand />
         <span>Điều phối và nghiệm thu bảo trì</span>
@@ -37,9 +37,9 @@ export default function DispatcherLayout({ children, logout, browse, onDispatch,
           Tạo phiếu sự cố mới
         </button>
         {items.map(([text, path], index) => {
-          const action = [onBrowse, review.open, onDispatch][index]
+          const action = [onBrowse, review.open, onDispatch, onTechnicians][index]
           const Item = action ? 'button' : 'div'
-          const active = browse && index === (reviewing ? 1 : dispatching ? 2 : 0)
+          const active = browse && index === (technicians ? 3 : reviewing ? 1 : dispatching ? 2 : 0)
           return (
             <Item key={text} onClick={action}
               aria-current={active ? 'page' : undefined}>

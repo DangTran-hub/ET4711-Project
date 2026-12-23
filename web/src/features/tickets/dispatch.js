@@ -10,7 +10,7 @@ export function matchesQueue(ticket, filter, dispatching) {
 }
 
 export function distanceMeters(a, b) {
-  if (!b) return null
+  if (!a || !b) return null
   const rad = Math.PI / 180
   const h = Math.sin((b.lat - a.lat) * rad / 2) ** 2 +
     Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lng - a.lng) * rad / 2) ** 2
@@ -21,22 +21,29 @@ export function signalLost(updatedAt, now) {
   return !updatedAt || now - updatedAt.toMillis() > LOCATION_STALE_AFTER_S * 1000
 }
 
+export function tasksByTechnician(workload) {
+  const tasks = new Map()
+  for (const ticket of workload) {
+    if (!tasks.has(ticket.assignedTo)) tasks.set(ticket.assignedTo, [])
+    tasks.get(ticket.assignedTo).push(ticket)
+  }
+  return tasks
+}
+
 export function buildRoster(site, duty, profiles, workload) {
   const names = new Map(profiles.filter(p => p.isActive).map(p => [p.id, p.displayName]))
-  const counts = new Map()
-  for (const { assignedTo } of workload) {
-    counts.set(assignedTo, (counts.get(assignedTo) ?? 0) + 1)
-  }
+  const tasks = tasksByTechnician(workload)
   return duty.filter(row => names.has(row.id)).map(row => {
+    const tickets = tasks.get(row.id) ?? []
     const meters = distanceMeters(site, row.location)
     return {
-      ...row, name: names.get(row.id), jobs: counts.get(row.id) ?? 0, meters,
+      ...row, name: names.get(row.id), tickets, jobs: tickets.length, meters,
       distance: meters == null ? '—' : meters < 1000 ? Math.round(meters) + ' m' : (meters / 1000).toFixed(1) + ' km',
     }
   }).sort((a, b) => (a.meters ?? Infinity) - (b.meters ?? Infinity))
 }
 
-function normalize(value) {
+export function normalize(value) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').replace(',', '.')
 }
 

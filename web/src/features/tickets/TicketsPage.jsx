@@ -6,9 +6,11 @@ import TicketDetail from './components/TicketDetail'
 import useTicketRoute from './hooks/useTicketRoute'
 import { useTickets } from './hooks/useTickets'
 import { ReviewPage } from '../audit'
+import TechnicianList from './components/TechnicianList'
 import './tickets.css'
 import './ticketViews.css'
 import '../audit/review.css'
+import './technicians.css'
 
 export default function TicketsPage({ logout }) {
   const [filter, setFilter] = useState('ALL')
@@ -16,13 +18,13 @@ export default function TicketsPage({ logout }) {
   const pending = tickets.data?.filter(ticket => ticket.status === 'PENDING_REVIEW')
     .sort((a, b) => b.updatedAt.toMillis() - a.updatedAt.toMillis())
   const { ticketId, openTicket, reviewing, reviewId, openReview, dispatching, openDispatch,
-    assign, editing, openCreate } = useTicketRoute(pending?.[0]?.id)
+    technicians, openTechnicians, assign, editing, openCreate } = useTicketRoute(pending?.[0]?.id)
   const selected = pending?.find(ticket => ticket.id === ticketId) ?? pending?.[0]
   const review = { count: pending?.length, open: () => openReview(selected?.id),
     viewingOnlyPending: reviewing && pending?.length === 1 && selected.id === reviewId }
 
   if (reviewing) {
-    return <DispatcherLayout logout={logout} browse reviewing review={review} onBrowse={() => openTicket(null)}
+    return <DispatcherLayout logout={logout} onTechnicians={openTechnicians} browse reviewing review={review} onBrowse={() => openTicket(null)}
       onDispatch={openDispatch} onCreate={openCreate}>
       <ReviewPage pending={pending} error={tickets.error} openReview={openReview}
         ticket={reviewId ? tickets.data?.find(ticket => ticket.id === reviewId) : selected} />
@@ -30,21 +32,22 @@ export default function TicketsPage({ logout }) {
   }
 
   if (ticketId) {
-    return <TicketDetail key={ticketId} id={ticketId} logout={logout} assign={assign} review={review}
+    return <TicketDetail key={ticketId} id={ticketId} logout={logout} onTechnicians={openTechnicians} assign={assign} review={review}
       onCreate={openCreate} onDispatch={openDispatch} onBrowse={() => openTicket(null)} />
   }
 
   if (editing) {
-    return <CreateTicketPage logout={logout} review={review} onDispatch={openDispatch} onClose={() => openTicket(null)} onCreated={id => {
+    return <CreateTicketPage logout={logout} onTechnicians={openTechnicians} review={review} onDispatch={openDispatch} onClose={() => openTicket(null)} onCreated={id => {
       setFilter('ALL')
       openTicket(id)
     }} />
   }
   return (
-    <DispatcherLayout logout={logout} browse review={review} dispatching={dispatching} onCreate={openCreate}
-      onBrowse={() => { setFilter('ALL'); if (dispatching) openTicket(null) }}
+    <DispatcherLayout logout={logout} onTechnicians={openTechnicians} browse technicians={technicians} review={review} dispatching={dispatching} onCreate={openCreate}
+      onBrowse={() => { setFilter('ALL'); if (dispatching || technicians) openTicket(null) }}
       onDispatch={dispatching ? undefined : openDispatch}>
-      <TicketList tickets={tickets} filter={filter} setFilter={setFilter} openTicket={openTicket} dispatching={dispatching} />
+      {technicians ? <TechnicianList openTicket={openTicket} /> :
+        <TicketList tickets={tickets} filter={filter} setFilter={setFilter} openTicket={openTicket} dispatching={dispatching} />}
     </DispatcherLayout>
   )
 }

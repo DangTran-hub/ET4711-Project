@@ -19,6 +19,10 @@ export function watchDuty(_, receive, fail) {
   return watchRows(query(collection(db, 'technicianLocations'), where('isOnDuty', '==', true)), receive, fail)
 }
 
+export function watchLocations(_, receive, fail) {
+  return watchRows(collection(db, 'technicianLocations'), receive, fail)
+}
+
 export function watchProfiles(_, receive, fail) {
   return watchRows(query(collection(db, 'users'), where('role', '==', 'TECHNICIAN')), receive, fail)
 }
