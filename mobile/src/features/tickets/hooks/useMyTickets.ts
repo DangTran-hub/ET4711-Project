@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import { observeDuty, trackShift, writeDuty, type Fix } from '../services/dutyService';
 import { watchJobs } from '../services/ticketService';
 import type { Job, Status } from '../jobs';
-import { queuedTasks, runWorker, subscribe } from '@/features/sync-queue';
+import { queuedTasks, retryNetworkCheckIn, runWorker, subscribe } from '@/features/sync-queue';
 
 export function useMyTickets(uid: string) {
   const [jobs, setJobs] = useState<Job[]>();
@@ -68,8 +68,20 @@ export function useMyTickets(uid: string) {
     }
   }
 
+  const retryable = queue.find(task => task.type === 'CHECK_IN' && task.lastErrorCode === 'NETWORK' &&
+    (task.status === 'FAILED_RETRYABLE' || task.status === 'FAILED_PERMANENT'));
+  function retryCheckIn() {
+    if (!retryable) return;
+    try {
+      retryNetworkCheckIn(uid, retryable.ticketId);
+    } catch {
+      setError('Không thể gửi lại xác nhận. Vui lòng thử lại.');
+    }
+  }
+
   return {
     jobs, visible: jobs?.filter(job => !filter || job.status === filter),
+    retryable, retryCheckIn,
     filter, setFilter, queue,
     online, error, retry: () => { setError(''); setAttempt(value => value + 1); },
     duty, toggle, disabled: !online || saving || duty === undefined, fix, gpsError,

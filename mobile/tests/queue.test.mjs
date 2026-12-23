@@ -1,7 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { canWork, nextTaskSql, retryDelay } from '../src/features/sync-queue/policy.ts';
+import { canWork, nextTaskSql, retryDelay, retryCheckInSql } from '../src/features/sync-queue/policy.ts';
+
+test('manual network retry preserves evidence and excludes rejected or unrelated check-ins', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE sync_queue(uid, ticketId, type, status, attemptCount, nextRetryAt, lastErrorCode, id, payload);
+    INSERT INTO sync_queue VALUES ('me','A','CHECK_IN','FAILED_PERMANENT',8,123,'NETWORK','original','gps'),
+      ('me','B','CHECK_IN','FAILED_PERMANENT',1,0,'OUT_OF_GEOFENCE','other','gps');`);
+  const retry = db.prepare(retryCheckInSql);
+  assert.equal(retry.run('other', 'A').changes, 0);
+  assert.equal(retry.run('me', 'B').changes, 0);
+  assert.equal(retry.run('me', 'A').changes, 1);
+  assert.equal(retry.run('me', 'A').changes, 0);
+  const row = db.prepare("SELECT * FROM sync_queue WHERE ticketId='A'").get();
+  assert.deepEqual([row.status, row.id, row.payload, row.attemptCount], ['PENDING', 'original', 'gps', 0]);
+  db.close();
+});
 import { SYNC_MAX_ATTEMPTS, SYNC_RETRY_BACKOFF_S } from '../src/config/constants.ts';
 
 test('a delayed check-in holds its photos and report without blocking another ticket', () => {

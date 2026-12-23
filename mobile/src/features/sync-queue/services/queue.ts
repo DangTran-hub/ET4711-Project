@@ -2,7 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import { openDatabaseSync } from 'expo-sqlite';
 import { PHOTO_MAX_PER_PHASE, PHOTO_MIN_PER_PHASE } from '@/config/constants';
 import type { Point } from '@/utils/haversine';
-import { canWork } from '../policy';
+import { canWork, retryCheckInSql } from '../policy';
 
 export type Capture = { location: Point; accuracy: number; mockLocationDetected: boolean; capturedAt: string };
 export type Phase = 'BEFORE' | 'AFTER';
@@ -47,6 +47,17 @@ export function queuedTasks(uid: string) {
 }
 export let offline = false;
 export function connectivity(value: boolean) { offline = value; changed(); }
+
+export function retryNetworkCheckIn(uid: string, ticketId: string) {
+  const db = database();
+  db.withTransactionSync(() => {
+    // Reuse the original event ID and GPS evidence, even if the first response was lost.
+    if (!db.runSync(retryCheckInSql, uid, ticketId).changes) return;
+    db.runSync("UPDATE sync_queue SET status='PENDING' WHERE uid=? AND ticketId=? AND status='BLOCKED'",
+      uid, ticketId);
+  });
+  changed();
+}
 
 export function state(work: Work) {
   const { uid, id, status, currentReportId } = work;

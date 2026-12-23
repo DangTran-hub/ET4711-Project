@@ -93,8 +93,13 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
           <Text style={[s.label, { color: blue }]}>Công việc</Text>
         </Pressable>
         <Pressable style={s.tab} onPress={() => Alert.alert('Hàng đợi',
-          queue.map(task => '#' + task.ticketId + ' • ' + task.type + ' • ' + (task.lastErrorCode || task.status)).join('\n')
-            || 'Không có công việc chờ đồng bộ.')}>
+          queue.map(task => '#' + task.ticketId + '\n' + task.type + ' • ' + task.status +
+            (task.lastErrorCode ? ' • ' + task.lastErrorCode : '')).join('\n\n')
+            || 'Không có công việc chờ đồng bộ.',
+          model.retryable ? [
+            { text: 'Đóng', style: 'cancel' },
+            { text: 'Gửi lại #' + model.retryable.ticketId.slice(0, 6), onPress: model.retryCheckIn },
+          ] : undefined)}>
           <View>
             <Feather name="menu" size={22} color={gray} />
             {queue.length > 0 && <Text style={s.count}>{queue.length}</Text>}

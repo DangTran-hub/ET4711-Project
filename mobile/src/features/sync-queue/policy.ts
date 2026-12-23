@@ -4,6 +4,10 @@ export const nextTaskSql = `SELECT * FROM sync_queue q WHERE uid=? AND status IN
   AND NOT EXISTS (SELECT 1 FROM sync_queue p WHERE p.uid=q.uid AND p.ticketId=q.ticketId
     AND p.seq<q.seq AND p.status!='DONE') ORDER BY nextRetryAt, seq LIMIT 1`;
 
+export const retryCheckInSql = `UPDATE sync_queue SET status='PENDING', attemptCount=0,
+  nextRetryAt=0, lastErrorCode=NULL WHERE uid=? AND ticketId=? AND type='CHECK_IN'
+  AND status IN ('FAILED_RETRYABLE','FAILED_PERMANENT') AND lastErrorCode='NETWORK'`;
+
 export function retryDelay(error: Failure, attempts: number, max: number, delays: number[], now: number) {
   const { code, status, retryAfter } = error;
   if (attempts >= max || !(status === 429 || (status ?? 0) >= 500 ||

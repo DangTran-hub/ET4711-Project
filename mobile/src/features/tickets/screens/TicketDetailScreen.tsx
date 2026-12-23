@@ -19,7 +19,8 @@ export function TicketDetailScreen({ work, queue }: Props) {
   const waiting = work.status === 'PENDING_REVIEW';
   const message = gps.saveError || (queue.retry ? 'Kiểm tra lại GPS khi trực tuyến và chụp lại ảnh.'
     : queue.failed ? 'Lỗi đồng bộ • ' + queue.failed.lastErrorCode
-    : queue.pending ? 'Đang chờ đồng bộ' : work.rejectReason || 'Xác nhận có mặt tại trạm và bắt đầu xử lý sự cố');
+    : queue.pending ? 'Đang chờ đồng bộ' : work.status === 'IN_PROGRESS' ? 'Đã xác nhận có mặt tại trạm'
+    : work.rejectReason || 'Xác nhận có mặt tại trạm và bắt đầu xử lý sự cố');
   return (
     <SafeAreaView style={s.page}>
       <StatusBar style="dark" />

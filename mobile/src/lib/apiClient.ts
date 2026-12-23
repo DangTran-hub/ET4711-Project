@@ -1,8 +1,10 @@
+import Constants from 'expo-constants';
+import { apiUrl } from '@/config/apiUrl';
 import { getFirebase } from './firebase';
 
-export async function post(uid: string, path: string, data: object, refresh = false): Promise<void> {
+export async function post(uid: string, path: string, data: object, refresh = false): Promise<Response> {
   const user = getFirebase()?.auth.currentUser;
-  const base = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
+  const base = apiUrl(process.env.EXPO_PUBLIC_API_URL, __DEV__ ? Constants.expoConfig?.hostUri : undefined);
   if (!base) throw Object.assign(Error(), { code: 'NETWORK' });
   if (!user || user.uid !== uid) throw Object.assign(Error(), { code: 'UNAUTHENTICATED' });
   const token = await user.getIdToken(refresh);
@@ -10,7 +12,7 @@ export async function post(uid: string, path: string, data: object, refresh = fa
   const timer = setTimeout(() => controller.abort(), 60000);
   let result: Response;
   try {
-    result = await fetch((base.endsWith('/api/v1') ? base : base + '/api/v1') + path, {
+    result = await fetch(base + path, {
       method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify(data), signal: controller.signal,
     });
@@ -25,4 +27,5 @@ export async function post(uid: string, path: string, data: object, refresh = fa
     throw Object.assign(Error(), { status: result.status, code: body?.error?.code ?? 'INTERNAL',
       retryAfter: result.headers.get('Retry-After') });
   }
+  return result;
 }

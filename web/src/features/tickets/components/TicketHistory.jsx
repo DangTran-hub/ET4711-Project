@@ -1,8 +1,10 @@
+import { STATUS_LABELS } from '../config'
+
 const EVENT_LABELS = {
   CREATED: 'Tạo phiếu',
   ARCHIVED: 'Đã lưu trữ phiếu',
   ASSIGNED: 'Đã giao việc',
-  CHECKED_IN: 'Kỹ thuật viên đến hiện trường',
+  CHECKED_IN: STATUS_LABELS.IN_PROGRESS,
   SUBMITTED: 'Chờ nghiệm thu',
   APPROVED: 'Đã nghiệm thu',
   REJECTED: 'Yêu cầu làm lại',
@@ -13,8 +15,9 @@ function eventDetail(event, ticket, technician) {
   const details = []
   if (event.type === 'CREATED') details.push(ticket.description)
   if (event.type === 'ASSIGNED' && technician.data) details.push('Cho ' + technician.data)
-  if (event.type === 'CHECKED_IN' && event.data?.distanceM != null) {
-    details.push('Cách vị trí sự cố ' + event.data.distanceM + ' m')
+  if (event.type === 'CHECKED_IN') {
+    details.push((technician.data || 'Kỹ thuật viên') + ' đã đến hiện trường')
+    if (event.data?.distanceM != null) details.push('Cách vị trí sự cố ' + event.data.distanceM + ' m')
   }
   if (event.note) details.push(event.note)
   return details.join(' · ')

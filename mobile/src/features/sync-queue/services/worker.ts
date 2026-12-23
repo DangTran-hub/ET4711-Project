@@ -12,7 +12,14 @@ async function send(row: Item & { delayed: number }) {
   const payload = JSON.parse(row.payload);
   if (row.type !== 'UPLOAD_PHOTO') {
     const path = row.type === 'CHECK_IN' ? '/tickets/' + encodeURIComponent(row.ticketId) + '/check-in' : '/reports';
-    return post(row.uid, path, { ...payload, wasDelayedOffline: !!row.delayed });
+    const response = await post(row.uid, path, { ...payload, wasDelayedOffline: !!row.delayed });
+    if (row.type === 'CHECK_IN') {
+      const result = await response.json().catch(() => null);
+      if (result?.ticketId !== row.ticketId || result.status !== 'IN_PROGRESS') {
+        throw Object.assign(Error(), { code: 'NETWORK' });
+      }
+    }
+    return;
   }
   const local = database().getFirstSync<{ metadata: string }>(
     'SELECT metadata FROM local_photos WHERE photoId=? AND uid=?', row.id, row.uid)!;
