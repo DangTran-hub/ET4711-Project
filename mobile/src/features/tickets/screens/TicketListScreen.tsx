@@ -1,9 +1,11 @@
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StatusBar } from 'expo-status-bar';
-import { router } from 'expo-router';
+import { useCallback } from 'react';
+import { QueueScreen } from './QueueScreen';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import {
-  ActivityIndicator, Alert, FlatList, Linking, Pressable, ScrollView,
+  ActivityIndicator, Alert, BackHandler, FlatList, Linking, Pressable, ScrollView,
   StyleSheet, Text, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,10 +22,22 @@ const filters = [undefined, ...Object.keys(statuses) as Status[]];
 export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () => Promise<void> }) {
   const model = useMyTickets(uid);
   const { queue, online, duty, fix, jobs, error, gpsError } = model;
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  const showingQueue = tab === 'queue';
+  useFocusEffect(useCallback(() => {
+    if (!showingQueue) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      router.setParams({ tab: 'jobs' });
+      return true;
+    });
+    return () => back.remove();
+  }, [showingQueue]));
   const accuracy = fix?.accuracy;
   const gps = accuracy == null ? 'Đang tìm GPS'
     : `GPS ${accuracy <= GPS_MAX_ACCURACY_M ? 'Đạt' : 'Yếu'} (±${Math.round(accuracy)} m)`;
-  const account = () => queue.length ? Alert.alert('Còn công việc chưa đồng bộ', 'Vui lòng đồng bộ trước khi đăng xuất.')
+  const account = () => model.queueError || model.queueLoading
+    ? Alert.alert('Chưa thể đăng xuất', 'Vui lòng kiểm tra hàng đợi trước khi đăng xuất.')
+    : queue.length ? Alert.alert('Còn công việc chưa đồng bộ', 'Vui lòng đồng bộ trước khi đăng xuất.')
     : Alert.alert('Tài khoản', duty ? 'Đăng xuất sẽ không kết thúc ca trực.' : undefined, [
     { text: 'Đóng' }, { text: 'Đăng xuất', onPress: signOut },
   ]);
@@ -32,11 +46,12 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
     <SafeAreaView style={s.page}>
       <StatusBar style="dark" />
       <View style={s.header}>
-        <Text accessibilityRole="header" style={s.heading}>Công việc của tôi</Text>
+        <Text accessibilityRole="header" style={s.heading}>{showingQueue ? 'Hàng đợi' : 'Công việc của tôi'}</Text>
         <View style={[s.dot, { backgroundColor: online ? green : gray }]} />
         <Text style={s.muted}>{online ? 'Trực tuyến' : 'Ngoại tuyến'}</Text>
       </View>
       <View style={s.main}>
+        {showingQueue ? <QueueScreen {...model} /> : <>
         <View style={s.shift}>
           <View style={{ flex: 1, gap: 5 }}>
             <Text style={s.title}>Ca trực</Text>
@@ -86,25 +101,25 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
               task={queue.find(task => task.ticketId === item.id)}
               onPress={() => router.push({ pathname: '/work', params: { id: item.id } })} />
           )} />
+        </>}
       </View>
       <View style={s.nav}>
-        <Pressable style={s.tab} onPress={() => model.setFilter(undefined)}>
-          <View style={s.highlight}><MaterialCommunityIcons name="clipboard-list" color={blue} size={22} /></View>
-          <Text style={[s.label, { color: blue }]}>Công việc</Text>
-        </Pressable>
-        <Pressable style={s.tab} onPress={() => Alert.alert('Hàng đợi',
-          queue.map(task => '#' + task.ticketId + '\n' + task.type + ' • ' + task.status +
-            (task.lastErrorCode ? ' • ' + task.lastErrorCode : '')).join('\n\n')
-            || 'Không có công việc chờ đồng bộ.',
-          model.retryable ? [
-            { text: 'Đóng', style: 'cancel' },
-            { text: 'Gửi lại #' + model.retryable.ticketId.slice(0, 6), onPress: model.retryCheckIn },
-          ] : undefined)}>
-          <View>
-            <Feather name="menu" size={22} color={gray} />
-            {queue.length > 0 && <Text style={s.count}>{queue.length}</Text>}
+        <Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: !showingQueue }}
+          onPress={() => showingQueue ? router.setParams({ tab: 'jobs' }) : model.setFilter(undefined)}>
+          <View style={!showingQueue && s.highlight}>
+            <MaterialCommunityIcons name="clipboard-list" color={showingQueue ? gray : blue} size={22} />
           </View>
-          <Text style={s.muted}>Hàng đợi{queue.length > 0 ? ` (${queue.length})` : ''}</Text>
+          <Text style={showingQueue ? s.muted : s.selected}>Công việc</Text>
+        </Pressable>
+        <Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: showingQueue }}
+          onPress={() => router.setParams({ tab: 'queue' })}>
+          <View style={showingQueue && s.highlight}>
+            <View>
+              <Feather name="list" size={22} color={showingQueue ? blue : gray} />
+              {queue.length > 0 && <Text style={s.count}>{queue.length}</Text>}
+            </View>
+          </View>
+          <Text style={showingQueue ? s.selected : s.muted}>Hàng đợi</Text>
         </Pressable>
         <Pressable style={s.tab} onPress={account}>
           <Feather name="user" size={22} color={gray} /><Text style={s.muted}>Tài khoản</Text>
@@ -128,6 +143,7 @@ const s = StyleSheet.create({
   title: { fontSize: 17, fontWeight: '500', color: '#101727' },
   row: { flexDirection: 'row', alignItems: 'center' },
   dot: { height: 7, width: 7, borderRadius: 4, marginRight: 6 },
+  selected: { color: blue, fontSize: 13, fontWeight: '500' },
   muted: { color: gray, fontSize: 12.5, flexShrink: 1 },
   filters: { paddingHorizontal: 16, paddingVertical: 20, gap: 8 },
   filter: { borderRadius: 20, paddingHorizontal: 9, minHeight: 30, justifyContent: 'center' },

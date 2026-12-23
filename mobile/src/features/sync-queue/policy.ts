@@ -19,7 +19,11 @@ export function retryDelay(error: Failure, attempts: number, max: number, delays
   return Number.isFinite(minimum) ? Math.max(jitter, minimum) : jitter;
 }
 
-export function canWork(status: string, checked: boolean, submitted: boolean, failed: boolean) {
-  return !failed && !submitted && (status === 'IN_PROGRESS' || status === 'REJECTED' ||
+export const retryPhotoSql = `UPDATE sync_queue SET status='PENDING', attemptCount=0,
+  nextRetryAt=0, lastErrorCode=NULL WHERE uid=? AND ticketId=? AND type='UPLOAD_PHOTO'
+  AND status='FAILED_PERMANENT'`;
+
+export function canWork(status: string, checked: boolean, submitted: boolean, failed: boolean, failedType?: string) {
+  return (!failed || failedType === 'UPLOAD_PHOTO') && !submitted && (status === 'IN_PROGRESS' || status === 'REJECTED' ||
     (status === 'ASSIGNED' && checked));
 }

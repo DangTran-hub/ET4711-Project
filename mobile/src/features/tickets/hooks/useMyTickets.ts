@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { observeDuty, trackShift, writeDuty, type Fix } from '../services/dutyService';
 import { watchJobs } from '../services/ticketService';
 import type { Job, Status } from '../jobs';
-import { queuedTasks, retryNetworkCheckIn, runWorker, subscribe } from '@/features/sync-queue';
+import { queuedTasks, retryNetworkCheckIn, retryPhoto, runWorker, subscribe } from '@/features/sync-queue';
 
 export function useMyTickets(uid: string) {
   const [jobs, setJobs] = useState<Job[]>();
   const [queue, setQueue] = useState<ReturnType<typeof queuedTasks>>([]);
+  const [queueLoading, setQueueLoading] = useState(true);
+  const [queueError, setQueueError] = useState('');
   const [online, setOnline] = useState(false);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -19,7 +21,21 @@ export function useMyTickets(uid: string) {
   const [filter, setFilter] = useState<Status>();
 
   useEffect(() => runWorker(uid), [uid]);
-  useEffect(() => subscribe(() => setQueue(queuedTasks(uid))), [uid]);
+  const refreshQueue = useCallback(() => {
+    try {
+      setQueue(queuedTasks(uid));
+      setQueueError('');
+    } catch {
+      setQueueError('Không đọc được hàng đợi trên thiết bị.');
+    } finally {
+      setQueueLoading(false);
+    }
+  }, [uid]);
+  useEffect(() => {
+    const unsubscribe = subscribe(refreshQueue);
+    const frame = requestAnimationFrame(refreshQueue);
+    return () => { cancelAnimationFrame(frame); unsubscribe(); };
+  }, [refreshQueue]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {
@@ -33,11 +49,6 @@ export function useMyTickets(uid: string) {
     if (!active) return;
     const stop = watchJobs(uid, (items, connected) => {
       setJobs(items);
-      try {
-        setQueue(queuedTasks(uid));
-      } catch {
-        setError('Không đọc được hàng đợi.');
-      }
       setOnline(connected);
       if (!connected) setFix(undefined);
     }, setError);
@@ -68,20 +79,25 @@ export function useMyTickets(uid: string) {
     }
   }
 
-  const retryable = queue.find(task => task.type === 'CHECK_IN' && task.lastErrorCode === 'NETWORK' &&
-    (task.status === 'FAILED_RETRYABLE' || task.status === 'FAILED_PERMANENT'));
-  function retryCheckIn() {
-    if (!retryable) return;
+  function retryUpload(id: string) {
     try {
-      retryNetworkCheckIn(uid, retryable.ticketId);
+      retryPhoto({ uid, id });
     } catch {
-      setError('Không thể gửi lại xác nhận. Vui lòng thử lại.');
+      setQueueError('Không thể gửi lại ảnh. Vui lòng thử lại.');
+    }
+  }
+
+  function retryCheckIn(ticketId: string) {
+    try {
+      retryNetworkCheckIn(uid, ticketId);
+    } catch {
+      setQueueError('Không thể gửi lại xác nhận. Vui lòng thử lại.');
     }
   }
 
   return {
     jobs, visible: jobs?.filter(job => !filter || job.status === filter),
-    retryable, retryCheckIn,
+    queueLoading, queueError, refreshQueue, retryCheckIn, retryUpload,
     filter, setFilter, queue,
     online, error, retry: () => { setError(''); setAttempt(value => value + 1); },
     duty, toggle, disabled: !online || saving || duty === undefined, fix, gpsError,

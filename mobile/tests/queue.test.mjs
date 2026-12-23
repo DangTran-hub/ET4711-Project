@@ -1,7 +1,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { canWork, nextTaskSql, retryDelay, retryCheckInSql } from '../src/features/sync-queue/policy.ts';
+import { canWork, nextTaskSql, retryDelay, retryCheckInSql, retryPhotoSql } from '../src/features/sync-queue/policy.ts';
+
+test('a failed BEFORE upload leaves capture open but preserves check-in and submission locks', () => {
+  for (const status of ['IN_PROGRESS', 'REJECTED']) {
+    assert.equal(canWork(status, true, false, true, 'UPLOAD_PHOTO'), true);
+    assert.equal(canWork(status, true, true, true, 'UPLOAD_PHOTO'), false);
+  }
+  assert.equal(canWork('ASSIGNED', true, false, true, 'CHECK_IN'), false);
+  assert.equal(canWork('PENDING_REVIEW', true, false, true, 'UPLOAD_PHOTO'), false);
+  assert.equal(canWork('APPROVED', true, false, true, 'UPLOAD_PHOTO'), false);
+});
+
+test('photo retry preserves the original file and upload order', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE sync_queue(seq INTEGER PRIMARY KEY, uid, ticketId, type, status, attemptCount, nextRetryAt, lastErrorCode, payload);
+    INSERT INTO sync_queue VALUES (1,'me','A','UPLOAD_PHOTO','FAILED_PERMANENT',1,0,'storage/unauthorized','before.jpg'),
+    (2,'me','A','UPLOAD_PHOTO','PENDING',0,0,NULL,'after.jpg');`);
+  const retry = db.prepare(retryPhotoSql);
+  const next = db.prepare(nextTaskSql);
+  assert.equal(retry.run('other', 'A').changes, 0);
+  assert.equal(retry.run('me', 'B').changes, 0);
+  assert.equal(next.get('me'), undefined);
+  assert.equal(retry.run('me', 'A').changes, 1);
+  assert.equal(next.get('me').payload, 'before.jpg');
+  db.exec("UPDATE sync_queue SET status='DONE' WHERE seq=1");
+  assert.equal(next.get('me').payload, 'after.jpg');
+  db.close();
+});
 
 test('manual network retry preserves evidence and excludes rejected or unrelated check-ins', () => {
   const db = new DatabaseSync(':memory:');

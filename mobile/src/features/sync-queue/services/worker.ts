@@ -5,6 +5,7 @@ import { PHOTO_MAX_BYTES, SYNC_MAX_ATTEMPTS, SYNC_RETRY_BACKOFF_S } from '@/conf
 import { post } from '@/lib/apiClient';
 import { getFirebase } from '@/lib/firebase';
 import { sha256 } from '@/utils/hash';
+import { readPhoto } from './photoFile';
 import { nextTaskSql, retryDelay, type Failure } from '../policy';
 import { changed, connectivity, database, offline, subscribe, type Item } from './queue';
 
@@ -27,9 +28,10 @@ async function send(row: Item & { delayed: number }) {
   const object = ref(getStorage(getFirebase()!.auth.app), photo.storagePath);
   try {
     // React Native cannot construct Firebase's multipart Blob from a typed array.
-    const blob = await (await fetch(payload.path)).blob();
+    const blob = await readPhoto(payload.path, photo);
     try {
-      await uploadBytes(object, blob, { contentType: 'image/jpeg' });
+      const result = await uploadBytes(object, blob, { contentType: 'image/jpeg' });
+      if (result.metadata.size !== photo.sizeBytes) throw Object.assign(Error(), { code: 'PHOTO_HASH_MISMATCH' });
     } finally {
       if ('close' in blob && typeof blob.close === 'function') blob.close();
     }

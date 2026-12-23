@@ -1,19 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { GEOFENCE_RADIUS_M, GPS_MAX_ACCURACY_M } from '@/config/constants';
-import { usePosition } from '@/hooks/usePosition';
-import { offline, start, type state, type Work } from '@/features/sync-queue';
-import { haversine, type Point } from '@/utils/haversine';
+import { useSitePosition } from '@/hooks/useSitePosition';
+import { offline, retryPhoto, start, type state, type Work } from '@/features/sync-queue';
+import type { Point } from '@/utils/haversine';
 
 export function useCheckIn(work: Work & { location: Point }, queue: ReturnType<typeof state>) {
-  const gps = usePosition();
+  const gps = useSitePosition(work.location);
   const [error, setError] = useState('');
-  const { fix } = gps;
-  const distance = fix && haversine(fix.location, work.location);
-  const inside = distance != null && distance <= GEOFENCE_RADIUS_M;
-  const accurate = !!fix && fix.accuracy <= GPS_MAX_ACCURACY_M;
-  const enabled = queue.working || (work.status === 'ASSIGNED' && inside && accurate &&
-    (!queue.failed || (queue.retry && !offline)));
+  const { fix, inside, accurate } = gps;
+  const enabled = inside && accurate && (queue.working || (work.status === 'ASSIGNED' &&
+    ((!queue.submitted && !queue.failed) || (queue.retry && !offline))));
   function proceed() {
     if (!enabled) return;
     try {
@@ -24,5 +20,9 @@ export function useCheckIn(work: Work & { location: Point }, queue: ReturnType<t
       router.setParams({ camera: '1' });
     } catch { setError('Không thể lưu xác nhận. Vui lòng thử lại.'); }
   }
-  return { ...gps, distance, inside, accurate, enabled, proceed, saveError: error };
+  function retryUpload() {
+    try { setError(''); retryPhoto(work); }
+    catch { setError('Không thể gửi lại ảnh. Vui lòng thử lại.'); }
+  }
+  return { ...gps, enabled, proceed, retryUpload, saveError: error };
 }

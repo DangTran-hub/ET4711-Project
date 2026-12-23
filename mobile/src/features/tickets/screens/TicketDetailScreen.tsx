@@ -8,6 +8,7 @@ import type { Work, state } from '@/features/sync-queue';
 import { SiteMap } from '../components/SiteMap';
 import { palette } from '../components/TicketCard';
 import { useCheckIn } from '../hooks/useCheckIn';
+import { uploadMessage } from '../queueDisplay';
 import { countdown, statuses, type Job } from '../jobs';
 
 type Props = { work: Job & Work; queue: ReturnType<typeof state> };
@@ -18,6 +19,8 @@ export function TicketDetailScreen({ work, queue }: Props) {
   const created = new Date(work.createdAt ?? work.assignedAt);
   const waiting = work.status === 'PENDING_REVIEW';
   const message = gps.saveError || (queue.retry ? 'Kiểm tra lại GPS khi trực tuyến và chụp lại ảnh.'
+    : queue.repairReport ? 'Máy chủ chưa nhận báo cáo. Gửi lại ảnh gốc và báo cáo đã lưu trên máy.'
+    : queue.failed?.type === 'UPLOAD_PHOTO' ? uploadMessage(queue.failed.lastErrorCode, queue.submitted)
     : queue.failed ? 'Lỗi đồng bộ • ' + queue.failed.lastErrorCode
     : queue.pending ? 'Đang chờ đồng bộ' : work.status === 'IN_PROGRESS' ? 'Đã xác nhận có mặt tại trạm'
     : work.rejectReason || 'Xác nhận có mặt tại trạm và bắt đầu xử lý sự cố');
@@ -54,12 +57,22 @@ export function TicketDetailScreen({ work, queue }: Props) {
         </View>
       </ScrollView>
       <View style={s.footer}>
+        {queue.failed?.type === 'UPLOAD_PHOTO' && !waiting && !queue.submitted &&
+          <Pressable accessibilityRole="button" onPress={gps.retryUpload} hitSlop={6}>
+            <Text style={s.fail}>Ảnh đã lưu trên máy · Gửi lại ảnh</Text>
+          </Pressable>}
+        {(queue.repairReport || queue.failed?.type === 'UPLOAD_PHOTO') && !waiting && queue.submitted ?
+          <Pressable accessibilityRole="button" onPress={gps.retryUpload} style={s.button}>
+            <Ionicons name="cloud-upload-outline" size={21} color="white" />
+            <Text style={s.action}>Gửi lại báo cáo</Text>
+          </Pressable> :
         <Pressable disabled={!gps.enabled} onPress={gps.proceed} style={[s.button, !gps.enabled && { opacity: 0.5 }]}>
           <Ionicons name={queue.working ? 'camera' : 'play'} size={21} color="white" />
-          <Text style={s.action}>{waiting ? 'Chờ duyệt' : queue.failed && !queue.retry ? 'Lỗi đồng bộ'
+          <Text style={s.action}>{waiting ? 'Chờ duyệt' : queue.working ? 'Chụp ảnh nghiệm thu'
+            : queue.failed && !queue.retry ? 'Lỗi đồng bộ'
             : queue.submitted && !queue.retry ? 'Đang chờ đồng bộ'
-            : queue.working ? 'Chụp ảnh nghiệm thu' : 'Bắt đầu làm việc'}</Text>
-        </Pressable>
+            : 'Bắt đầu làm việc'}</Text>
+        </Pressable>}
         <Text style={s.small}>{waiting && !queue.pending ? 'Đã gửi báo cáo' : message}</Text>
       </View>
     </SafeAreaView>

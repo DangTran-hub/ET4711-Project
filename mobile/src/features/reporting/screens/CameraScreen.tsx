@@ -5,11 +5,12 @@ import { ActivityIndicator, Button, Image, Linking, Modal, Pressable, ScrollView
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PHOTO_MAX_PER_PHASE } from '@/config/constants';
 import type { Work, state } from '@/features/sync-queue';
+import type { Point } from '@/utils/haversine';
 import { Watermark } from '../components/Watermark';
 import { useCapture } from '../hooks/useCapture';
 import { CameraView } from '../services/camera';
 
-type Props = { work: Work; queue: ReturnType<typeof state> };
+type Props = { work: Work & { location: Point }; queue: ReturnType<typeof state> };
 const phases = ['BEFORE', 'AFTER'] as const;
 const labels = { BEFORE: 'TRƯỚC', AFTER: 'SAU' };
 
@@ -58,6 +59,10 @@ export function CameraScreen({ work, queue }: Props) {
         {fix ? <Watermark fix={fix} time={new Date(now)} /> :
           <Pressable onPress={c.gps.retry} style={s.top}><Text style={s.white}>
             {c.gps.error ? 'Bật GPS và thử lại' : 'Đang tìm GPS…'}</Text></Pressable>}
+        {fix && (!c.gps.inside || !c.gps.accurate) &&
+          <Text style={s.white}>{!c.gps.inside ? 'Ngoài vùng cho phép' : 'GPS chưa đủ chính xác'}</Text>}
+        {queue.failed?.type === 'UPLOAD_PHOTO' &&
+          <Text style={s.white}>Ảnh đã lưu trên máy. Tiếp tục chụp, ứng dụng sẽ thử lại khi gửi nghiệm thu.</Text>}
         {!!c.error && <Text style={s.top}><Text style={s.white}>{c.error}</Text></Text>}
       </View>
       <SafeAreaView edges={['bottom']} style={s.bottom}>
