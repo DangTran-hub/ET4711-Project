@@ -83,4 +83,4 @@ async function archiveTicket(db, actorUid, ticketId) {
   return { ticketId, status: 'ARCHIVED' }
 }
 
-module.exports = { createTicket, assignTicket, archiveTicket }
+module.exports = { createTicket, assignTicket, archiveTicket, checkActor }

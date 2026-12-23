@@ -1,10 +1,8 @@
-import { useTickets } from '../hooks/useTickets'
 import { STATUS_LABELS } from '../config'
 import TicketStatus from './TicketStatus'
 import { matchesQueue } from '../dispatch'
 
-export default function TicketList({ filter, setFilter, openTicket, dispatching }) {
-  const { data, error } = useTickets()
+export default function TicketList({ tickets: { data, error }, filter, setFilter, openTicket, dispatching }) {
   const tickets = data?.filter(ticket => matchesQueue(ticket, filter, dispatching))
 
   return (

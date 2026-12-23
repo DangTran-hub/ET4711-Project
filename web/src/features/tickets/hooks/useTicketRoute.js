@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
-function currentTicket() {
-  const segment = window.location.pathname.match(/^\/phieu-su-co\/([^/]+)\/?$/)?.[1]
+function currentTicket(segment) {
   if (!segment) return null
   try {
     const id = decodeURIComponent(segment)
@@ -13,16 +12,30 @@ function currentTicket() {
 
 function currentRoute() {
   const path = window.location.pathname
-  return { ticketId: currentTicket(), dispatching: path === '/giao-viec', editing: path === '/tao-phieu' }
+  const review = path.match(/^\/nghiem-thu-hien-truong(?:\/([^/]+))?\/?$/)
+  return { ticketId: currentTicket(path.match(/^\/phieu-su-co\/([^/]+)\/?$/)?.[1]),
+    reviewing: !!review, reviewId: currentTicket(review?.[1]),
+    dispatching: path === '/giao-viec', editing: path === '/tao-phieu' }
 }
 
-export default function useTicketRoute() {
+function reviewPath(id) {
+  return '/nghiem-thu-hien-truong' + (id ? '/' + encodeURIComponent(id) : '')
+}
+
+export default function useTicketRoute(firstPendingId) {
   const [route, setRoute] = useState(currentRoute)
   useEffect(() => {
     function sync() { setRoute(currentRoute()) }
     window.addEventListener('popstate', sync)
     return () => window.removeEventListener('popstate', sync)
   }, [])
+
+  // Pin the first arrival when the dispatcher opened an empty queue.
+  useEffect(() => {
+    if (!route.reviewing || route.reviewId || !firstPendingId) return
+    window.history.replaceState(null, '', reviewPath(firstPendingId))
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, [route.reviewing, route.reviewId, firstPendingId])
 
   function navigate(path, assign = false) {
     if (route.editing) window.history.replaceState(null, '', path)
@@ -34,6 +47,7 @@ export default function useTicketRoute() {
     ...route,
     openTicket: id => navigate(id ? '/phieu-su-co/' + encodeURIComponent(id) : '/', !!id && route.dispatching),
     openDispatch: () => navigate('/giao-viec'),
+    openReview: id => navigate(reviewPath(id)),
     openCreate: () => navigate('/tao-phieu'),
   }
 }

@@ -104,6 +104,7 @@ async function verifyFile(bucket, evidence, mime) {
     if (createHash('sha256').update(bytes).digest('hex') !== evidence.sha256) {
       throw new ApiError(422, 'PHOTO_HASH_MISMATCH', 'Evidence hash mismatch.')
     }
+    return bytes
   } catch (error) {
     if (error.code === 404) throw new ApiError(422, 'PHOTO_NOT_FOUND', 'Evidence missing.')
     throw error

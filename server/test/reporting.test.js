@@ -4,6 +4,7 @@ const { randomUUID, createHash } = require('node:crypto')
 const { Timestamp, getFirestore } = require('firebase-admin/firestore')
 const { checkPosition, parseReport, verifyFile, reportFlags } = require('../src/features/reporting/evidence')
 const { createApp } = require('../src/app')
+const { assertReviewable } = require('../src/features/reporting/reviewService')
 const { once } = require('node:events')
 
 const location = { lat: 21, lng: 105 }
@@ -56,6 +57,18 @@ test('offline delays alone do not flag skew, but duplicate and suspicious eviden
     ['CLOCK_SKEW', 'DUPLICATE_HASH', 'LOW_GPS_ACCURACY', 'MOCK_LOCATION'])
 })
 
+test('only the current pending report by the assigned technician can be reviewed', () => {
+  const status = 'PENDING_REVIEW'
+  const ticket = { status, assignedTo: 'tech', currentReportId: 'new', reportAttemptCount: 2 }
+  const report = { status, technicianUid: 'tech', attempt: 2 }
+  assertReviewable(ticket, report, 'new')
+  for (const change of [{ status: 'APPROVED' }, { currentReportId: 'old' },
+    { assignedTo: 'other' }, { reportAttemptCount: 3 }]) {
+    assert.throws(() => assertReviewable({ ...ticket, ...change }, report, 'new'), { status: 409 })
+  }
+  assert.throws(() => assertReviewable(ticket, { ...report, status: 'REJECTED' }, 'new'), { status: 409 })
+})
+
 const local = process.env.GCLOUD_PROJECT === 'demo-et4711' &&
   [process.env.FIRESTORE_EMULATOR_HOST, process.env.FIREBASE_STORAGE_EMULATOR_HOST]
     .every(host => /^127\.0\.0\.1:\d+$/.test(host))
@@ -69,7 +82,15 @@ test('HTTP check-in, upload, submission, replay and rejected rework', { skip: !l
   const tech = db.collection('users').doc()
   const ticket = db.collection('tickets').doc()
   const auth = { verifyIdToken: async role => ({ role, uid: tech.id }) }
-  const server = createApp({ db, auth, bucket }).listen(0, '127.0.0.1')
+  const notifications = []
+  const messaging = {
+    async sendEachForMulticast(message) {
+      notifications.push(message)
+      return { successCount: 0, responses: [{ error: { code: 'messaging/registration-token-not-registered' } }] }
+    },
+  }
+  const devices = db.collection('deviceTokens').doc(tech.id)
+  const server = createApp({ db, auth, bucket, messaging }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(async () => {
     server.close()
@@ -77,6 +98,7 @@ test('HTTP check-in, upload, submission, replay and rejected rework', { skip: !l
     for (const doc of (await db.collection('reports').where('ticketId', '==', ticket.id).get()).docs) await doc.ref.delete()
     await db.recursiveDelete(ticket)
     await tech.delete()
+    await devices.delete()
     await deleteApp(app)
   })
   async function post(path, data, role = 'TECHNICIAN') {
@@ -113,15 +135,49 @@ test('HTTP check-in, upload, submission, replay and rejected rework', { skip: !l
   const first = await post('reports', body)
   assert.equal(first.status, 201)
   assert.equal(first.body.ticketStatus, 'PENDING_REVIEW')
+  const evidence = 'http://127.0.0.1:' + server.address().port + '/api/v1/reports/' + body.clientReportId + '/evidence/'
+  const read = (id, role) => fetch(evidence + id, { headers: { authorization: 'Bearer ' + role } })
+  assert.equal((await read(body.photos[0].photoId, 'TECHNICIAN')).status, 403)
+  assert.equal((await read(randomUUID(), 'DISPATCHER')).status, 404)
+  for (const photo of body.photos) {
+    const response = await read(photo.photoId, 'DISPATCHER')
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'image/jpeg')
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes)
+  }
   assert.deepEqual(await post('reports', body), { status: 200, body: first.body })
   assert.equal((await ticket.get()).data().reportAttemptCount, 1)
   assert.equal((await ticket.collection('events').get()).size, 2)
-  await db.collection('reports').doc(body.clientReportId).update({ status: 'REJECTED', reviewedAt: Timestamp.now() })
-  await ticket.update({ status: 'REJECTED' })
+  const reject = 'reports/' + body.clientReportId + '/reject'
+  assert.equal((await post(reject, { reason: 'blur' })).status, 403)
+  assert.equal((await post(reject, { reason: '  ' }, 'DISPATCHER')).status, 400)
+  await devices.set({ tokens: ['expired'], updatedAt: Timestamp.now() })
+  const decision = await post(reject, { reason: ' blur ' }, 'DISPATCHER')
+  assert.equal(decision.body.notificationSent, false)
+  assert.deepEqual(notifications[0].data, { type: 'TICKET_REJECTED', ticketId: ticket.id })
+  assert.deepEqual((await devices.get()).data().tokens, [])
+  const rejected = await ticket.collection('events').where('type', '==', 'REJECTED').get()
+  assert.match(rejected.docs[0].data().note, /FCM failed/)
+  assert.equal((await db.collection('reports').doc(body.clientReportId).get()).data().rejectReason, 'blur')
   const second = report(ticket.id)
   await upload(second)
   const redo = await post('reports', second)
   assert.equal(redo.body.attempt, 2)
   assert.ok(redo.body.flags.some(flag => flag.code === 'DUPLICATE_HASH'))
   assert.equal((await ticket.get()).data().currentReportId, second.clientReportId)
+  assert.equal((await post(reject, { reason: 'old' }, 'DISPATCHER')).status, 409)
+  const approve = 'reports/' + second.clientReportId + '/approve'
+  const results = await Promise.all([post(approve, {}, 'DISPATCHER'), post(approve, {}, 'DISPATCHER')])
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409])
+  assert.deepEqual(results.find(r => r.status === 200).body, {
+    ticketStatus: 'APPROVED', reportStatus: 'APPROVED',
+  })
+  assert.equal((await ticket.get()).data().status, 'APPROVED')
+  const approved = (await db.collection('reports').doc(second.clientReportId).get()).data()
+  assert.equal(approved.status, 'APPROVED')
+  assert.ok(approved.reviewedAt instanceof Timestamp)
+  assert.equal((await ticket.collection('events').where('type', '==', 'APPROVED').get()).size, 1)
+  assert.equal((await post('reports/' + second.clientReportId + '/reject', { reason: 'late' }, 'DISPATCHER')).status, 409)
+  assert.equal((await ticket.collection('events').get()).size, 5)
+  assert.equal(notifications.length, 1)
 })
