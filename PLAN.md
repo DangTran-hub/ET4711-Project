@@ -14,7 +14,7 @@ The first milestone is a dispatcher assigning a ticket on the web and the right 
 | Cost and lifetime | Billing available, target zero spend, alerts before live use. Keep the demo online from rehearsal through grading |
 | Completion | Automated checks, three successful physical-device rehearsals, sanitized backup recording and test results |
 
-**Current status.** The dispatcher web app and Express API target Firebase Cloud. The ticket creation implementation is complete. A live write still needs verification with server credentials. The assignment UI and mobile ticket sync remain open.
+**Current status (2026-12-23).** 19 of 34 tasks complete. The live Android and web test reached `OPEN → ASSIGNED → IN_PROGRESS → PENDING_REVIEW → APPROVED`. Cloud Firestore confirmed that the ticket and its report both reached `APPROVED`. Physical-device rework, push delivery, end-to-end offline recovery and deployment still need verification.
 
 **Scope.** Follow [AGENTS.md](AGENTS.md) and the [four scenarios and configuration](docs/01-overview.md). Exclude additional roles, account management UI, cancellation, reassignment, priority levels, structured measurements, payments, inventory, chat, route optimization, multiple companies or languages, iOS and SLA escalation. Fraud checks reduce risk and cannot prove physical presence.
 
@@ -22,27 +22,29 @@ The first milestone is a dispatcher assigning a ticket on the web and the right 
 
 Each checkbox is a separate task. Work in its assigned folder, verify the result, stop and report before starting another task. Record verification and any available commit reference in the project task log when assigned. If code conflicts with the design documents, stop and ask. Keep the documents unchanged.
 
+Checked items track implementation unless the task explicitly requires verification. The pass criteria below track end-to-end verification separately.
+
 ### 1. Establish authenticated access
 
 - [ ] **Firebase** — Run the existing emulator suite against an isolated demo project. Check rules and indexes against [permissions](docs/05-permission.md) and the [data model](docs/02-data-model.md). Cover cross-technician isolation, inactive accounts, protected writes, location ownership and Storage restrictions.
 - [x] **Server** — Start Express with the public health endpoint, environment-specific Firebase Admin initialization, allowed web origins and the [API contract](docs/04-api-contract.md) error format. Verify Firebase ID tokens, role claims and active profiles before protected operations. (`e962302`)
 - [x] **Server** — Provide the account provisioning script. (`e297aac`)
-- [ ] **Server** — Seed one dispatcher and two technicians for access tests. Use fictional data and keep credentials out of source control and logs.
+- [ ] **Server** — Seed one dispatcher and two technicians for access tests. Use fictional data and keep credentials out of source control and logs. **Partial.** Cloud Firestore has one active dispatcher profile and one active technician profile.
 - [x] **Web** — Add email/password sign-in and dispatcher access checks. (`e297aac`)
-- [ ] **Web** — Build the Vietnamese ticket dashboard with a prominent create action. Include loading, empty, error and signed-out states.
+- [x] **Web** — Build the Vietnamese ticket dashboard with a prominent create action. Include loading, empty, error and signed-out states. (`3fad141`, `a83c7c4`)
 - [x] **Mobile** — Add technician sign-in and Expo Router navigation. Require connectivity for first login and keep Firestore offline persistence disabled. (`e8ca0cc`, `b80a21d`)
-- [ ] **Mobile** — Cache the profile and assigned tickets per account in SQLite for returning users.
+- [ ] **Mobile** — Cache the profile and assigned tickets per account in SQLite for returning users. **Partial.** Tickets are cached by account. Profile caching remains open.
 
 **Pass when** each user reaches the correct application, wrong-role and inactive users are refused, and the emulator rules suite passes.
 
 ### 2. Prove reliable dispatch first
 
 - [x] **Server** — Implement ticket creation and assignment under `/api/v1/tickets`. Validate the SLA and coordinates, compute the deadline once and record lifecycle events. In a transaction, guard against competing assignments and recheck ticket state, technician eligibility and duty status. (`e962302`)
-- [ ] **Mobile** — Add Start shift and End shift. Update only the technician’s latest location while on duty, online and in the foreground, using the configured thresholds. Show a permission recovery path when GPS is unavailable.
+- [x] **Mobile** — Add Start shift and End shift. Update only the technician’s latest location while on duty, online and in the foreground, using the configured thresholds. Show a permission recovery path when GPS is unavailable. (`e1b02c2`)
 - [x] **Web** — Implement the ticket creation form with device name, description, OpenStreetMap/Leaflet site selection and configurable SLA. Submit through Express. (`59de789`)
-- [ ] **Web / Server** — Verify a signed-in dispatcher can create a ticket in Cloud Firestore and confirm the returned ID, OPEN status and CREATED event.
-- [ ] **Web** — Show on-duty technicians. If the last update is over 120 seconds old, show “signal lost” and require confirmation. Re-read state after a conflicting assignment.
-- [ ] **Mobile** — Listen for the signed-in technician’s assigned tickets, refresh on open and reconnect, and update the SQLite cache. Show details and sync state. A new assignment made while offline becomes visible on reconnection.
+- [x] **Web / Server** — Verify a signed-in dispatcher can create a ticket in Cloud Firestore and confirm the returned ID, OPEN status and CREATED event. (`e962302`, `59de789`)
+- [x] **Web** — Show on-duty technicians. If the last update is over 120 seconds old, show “signal lost” and require confirmation. Re-read state after a conflicting assignment. (`b8f949f`, `a83c7c4`)
+- [x] **Mobile** — Listen for the signed-in technician’s assigned tickets, refresh on open and reconnect, and update the SQLite cache. Show details and sync state. A new assignment made while offline becomes visible on reconnection. (`e1b02c2`, `72c674e`)
 - [ ] **Server** — Register device tokens, send FCM after assignment commits and remove unregistered tokens. Record send failures in ticket events and return `notificationSent: false` without undoing the assignment.
 - [ ] **Mobile** — Register the physical Android device, handle notification permission denial and open the correct authorized ticket from a notification. Verify with a development build and real FCM.
 - [ ] **Web** — Display a persistent send-failure warning from event history, including after reload. Distinguish a failed send from an accepted push whose delivery is unknown.
@@ -51,10 +53,10 @@ Each checkbox is a separate task. Work in its assigned folder, verify the result
 
 ### 3. Make check-in reliable offline
 
-- [ ] **Server** — Implement check-in using the [ticket lifecycle](docs/03-ticket-lifecycle.md). Recalculate Haversine distance, verify ownership, state and GPS accuracy, and persist device and receipt times. Replay the first successful result for a repeated `clientEventId`.
-- [ ] **Mobile** — Implement the [SQLite queue protocol](docs/06-offline-sync.md) before sending any check-in. Preserve per-ticket ordering, stable IDs and offline delay information. Recover interrupted items on restart. Follow configured backoff, retry limits, token refresh and permanent error handling.
-- [ ] **Mobile** — Show live distance on ticket details. Enable Start work only at or within 100 m with accuracy of 50 m or better. Show provisional check-in and pending sync distinctly. Block logout with unfinished queue items.
-- [ ] **Mobile** — If server verification fails, block dependent items and explain the recovery in Vietnamese. Require a fresh online check-in and retaken evidence as specified in the sync protocol. Leave other tickets unaffected.
+- [x] **Server** — Implement check-in using the [ticket lifecycle](docs/03-ticket-lifecycle.md). Recalculate Haversine distance, verify ownership, state and GPS accuracy, and persist device and receipt times. Replay the first successful result for a repeated `clientEventId`. (`72c674e`)
+- [x] **Mobile** — Implement the [SQLite queue protocol](docs/06-offline-sync.md) before sending any check-in. Preserve per-ticket ordering, stable IDs and offline delay information. Recover interrupted items on restart. Follow configured backoff, retry limits, token refresh and permanent error handling. (`72c674e`, `2c13079`)
+- [x] **Mobile** — Show live distance on ticket details. Enable Start work only at or within 100 m with accuracy of 50 m or better. Show provisional check-in and pending sync distinctly. Block logout with unfinished queue items. (`72c674e`, `2c13079`)
+- [x] **Mobile** — If server verification fails, block dependent items and explain the recovery in Vietnamese. Require a fresh online check-in and retaken evidence as specified in the sync protocol. Leave other tickets unaffected. (`72c674e`)
 
 **Pass when** boundary tests cover exactly 100 m and 50 m plus values on both sides. Airplane mode and restart preserve queued work. Replaying a successful check-in creates one event.
 
@@ -62,17 +64,19 @@ Each checkbox is a separate task. Work in its assigned folder, verify the result
 
 - [ ] **Mobile** — Build one autosaving checklist with 1–5 in-app photos per phase, optional notes and optional signature. Save files durably and persist local references. Restore the draft after restart. Explain denied camera access and exclude gallery imports.
 - [ ] **Mobile** — Capture the documented metadata. Apply time, GPS and compass watermark before hashing the final image. Enforce the configured file limit. Queue check-in, photos, optional signature and submission in order, using the same path online and offline.
-- [ ] **Server** — Implement report submission with the documented evidence checks, timestamp handling and anomaly flags. Validate stored file paths, content types, sizes and hashes. Commit the report, attempt count, latest report reference, ticket transition and event atomically. Deduplicate by `clientReportId`.
+- [x] **Server** — Implement report submission with the documented evidence checks, timestamp handling and anomaly flags. Validate stored file paths, content types, sizes and hashes. Commit the report, attempt count, latest report reference, ticket transition and event atomically. Deduplicate by `clientReportId`. (`72c674e`)
 - [ ] **Mobile** — Show pending, sending, completed and actionable failure states. Reconcile interrupted uploads without overwriting existing evidence. Clear local submitted files and drafts only after confirmed server success.
 
+**Partial mobile work.** In-app capture, watermarks, hashing, durable photos, ordered uploads and notes are implemented. A physical Android device recovered a failed upload and submitted both original photos without a retake. (`ed33e77`) Signature capture, restoring unsent notes and confirmed cleanup of submitted files remain open.
 **Pass when** a cached ticket can be checked in, documented and submitted offline. Kill and reopen the app, reconnect and verify one complete report reaches `PENDING_REVIEW`. Repeat with a partial upload and a lost success response. Invalid evidence must leave ticket and report state unchanged.
 
 ### 5. Complete review and rework
 
-- [ ] **Server** — Implement approve and reject operations for the current pending report. Reject stale or conflicting reviews. Require a rejection reason and send the technician an FCM notification after rejection. Lock approved tickets.
-- [ ] **Web** — Compare before and after photos side by side with capture times, coordinates, flags, notes and signature. Require an extra confirmation to approve flagged evidence. Keep previous attempts available for review.
-- [ ] **Mobile** — Show the rejection reason even when push is missed. Start a blank report with fresh evidence and a new ID for the same technician, without a second check-in.
+- [x] **Server** — Implement approve and reject operations for the current pending report. Reject stale or conflicting reviews. Require a rejection reason and send the technician an FCM notification after rejection. Lock approved tickets. (`42368a7`)
+- [x] **Web** — Compare before and after photos side by side with capture times, coordinates, flags, notes and signature. Require an extra confirmation to approve flagged evidence. Keep previous attempts available for review. (`42368a7`)
+- [x] **Mobile** — Show the rejection reason even when push is missed. Start a blank report with fresh evidence and a new ID for the same technician, without a second check-in. (`72c674e`)
 
+**Verification.** Live approval succeeded. Browser and emulator tests covered rejection, resubmission, previous attempts, flagged approval, competing approvals and simulated FCM failure. Real push delivery and rework on a physical phone remain unverified.
 **Pass when** rejection followed by resubmission increments the attempt once, preserves the original report and returns to review. Approval prevents further changes.
 
 ### 6. Deploy and rehearse
@@ -86,6 +90,7 @@ Each checkbox is a separate task. Work in its assigned folder, verify the result
 
 ## Verification and demo
 
+**Local checks (2026-12-23).** All 15 server, 16 mobile, 4 web and 6 Firebase rules tests passed. Web lint and build, mobile source lint and TypeScript passed.
 | Check | Required evidence |
 | --- | --- |
 | Automated | Passing Firebase emulator suite, server and mobile tests for Haversine, state transitions, retries, ordering and duplicate prevention. Add missing test scripts. Run web lint/build and mobile lint/typecheck |
@@ -106,4 +111,4 @@ Each checkbox is a separate task. Work in its assigned folder, verify the result
 - Indoor GPS, network quality, missed pushes and cold starts can disrupt the presentation. Rehearse on the intended hotspot, check health beforehand and keep the recording ready. A ticket cannot be reassigned if its technician becomes unavailable.
 - [Firebase Storage requires Blaze billing](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024). Budget alerts do not cap charges. Exact costs, cloud project access and the APK signing setup remain unverified.
 
-**First task after approval** — Run the Firebase emulator rules suite and report the baseline before changing application code.
+**Next verification step** — Run the Firebase rules suite against the isolated demo project and record the baseline.
