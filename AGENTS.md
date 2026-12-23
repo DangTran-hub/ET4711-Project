@@ -31,7 +31,7 @@ An offline-first system for dispatching and acceptance of on-site maintenance wo
 ## Common commands
 
 * Web: cd web && npm run dev
-* Mobile: cd mobile && npx expo start
+* Mobile: cd mobile && npx expo start && npx expo start --go
 * Server: cd server && npm run dev && npm --prefix server run dev
 * Test: npm test (in each folder)
 
