@@ -26,13 +26,6 @@ export default function DispatcherLayout({ children, logout, browse, onDispatch,
           </svg>
           {!!review.count && !review.viewingOnlyPending && <b>{review.count}</b>}
         </button>
-        {reviewing && <svg className="review-avatar" viewBox="0 0 28 28" aria-hidden="true">
-          <circle cx="14" cy="14" r="13" fill="#e5e9ef" />
-          <path fill="#56667a" d="M4 22Q14 12 24 22Q14 31 4 22" />
-          <ellipse cx="14" cy="11" rx="5" ry="8" fill="#efbd98" />
-          <path fill="#303a44" d="M9 11Q6 2 14 3Q22 2 19 11L18 7L10 8Z" />
-          <circle cx="24" cy="23" r="4" fill="#21ad72" stroke="white" />
-        </svg>}
       </header>
       <aside>
         <Brand />
@@ -52,9 +45,9 @@ export default function DispatcherLayout({ children, logout, browse, onDispatch,
               aria-current={active ? 'page' : undefined}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
                 strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-                <path d={reviewing && index === 0 ? 'M14 2 3 14h8l-1 8 11-12h-8Z' : path} />
+                <path d={path} />
               </svg>
-              {reviewing && index === 0 ? 'Điều phối sự cố' : text}
+              {text}
             </Item>
           )
         })}
