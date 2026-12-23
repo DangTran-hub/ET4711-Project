@@ -1,9 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import Feather from '@expo/vector-icons/Feather';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { haversine, type Point } from '@/utils/haversine';
 import { countdown, statuses, type Job } from '../jobs';
+import { sendingLabel } from '../queueDisplay';
+import type { queuedTasks } from '@/features/sync-queue';
 
 export const palette = {
   ASSIGNED: ['#edf3ff', '#153fae', '#3066df'],
@@ -27,7 +28,7 @@ function Deadline({ deadline }: { deadline: number }) {
   );
 }
 
-type Props = { job: Job; location?: Point; onPress: () => void; task?: { type: string; status: string } };
+type Props = { job: Job; location?: Point; onPress: () => void; task?: ReturnType<typeof queuedTasks>[number] };
 
 export function TicketCard({ job, location, onPress, task }: Props) {
   const [backgroundColor, color, dot] = palette[job.status];
@@ -36,14 +37,10 @@ export function TicketCard({ job, location, onPress, task }: Props) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={s.card}>
       <View style={s.row}>
-        <Text numberOfLines={1} style={[s.label, s.id]}>#{job.id}</Text>
-        <Ionicons name="stopwatch-outline" size={15} color="#596274" />
-        <Text style={s.muted}>{time.toTimeString().slice(0, 5)}</Text>
-      </View>
-      <View style={s.row}>
         <View style={{ flex: 1, gap: 4 }}>
           <Text numberOfLines={2} style={s.title}>{job.deviceName}</Text>
-          <Text numberOfLines={1} style={s.muted}>{job.siteName || job.description}</Text>
+          {job.siteName && <Text numberOfLines={1} style={s.muted}>{job.siteName}</Text>}
+          <Text numberOfLines={2} style={s.muted}>{job.description}</Text>
         </View>
         <Feather name="chevron-right" size={21} color="#626b7c" />
       </View>
@@ -61,9 +58,13 @@ export function TicketCard({ job, location, onPress, task }: Props) {
           </View>
         )}
         {task && <Text style={s.muted}>{task.status === 'FAILED_PERMANENT' ? 'Lỗi đồng bộ'
-          : task.status === 'SYNCING' ? 'Đang gửi' : task.type === 'CHECK_IN'
+          : task.status === 'SYNCING' ? sendingLabel(task.type) : task.type === 'CHECK_IN'
             ? 'Đã xác nhận, chờ đồng bộ' : 'Chờ đồng bộ'}</Text>}
         {job.status === 'ASSIGNED' && <Deadline deadline={job.slaDeadline} />}
+        <View style={s.row}>
+          <Feather name="clock" size={13} color="#596274" />
+          <Text style={s.muted}>Giao lúc {time.toTimeString().slice(0, 5)}</Text>
+        </View>
         {job.rejectReason && (
           <View style={[s.badge, { backgroundColor, flexShrink: 1 }]}>
             <Feather name="alert-triangle" size={13} color={color} />
@@ -83,9 +84,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { fontSize: 17, fontWeight: '500', color: '#101827' },
   muted: { color: '#596274', fontSize: 12.5 },
-  id: { color: '#153fae', backgroundColor: '#eef4ff', paddingHorizontal: 8, paddingVertical: 3,
-    borderRadius: 6, marginRight: 'auto', flexShrink: 1 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 2 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 20, paddingHorizontal: 8, minHeight: 24 },
   label: { fontSize: 12.5, fontWeight: '500' },
 });

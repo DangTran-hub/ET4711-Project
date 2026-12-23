@@ -27,6 +27,9 @@ function open() {
     CREATE TABLE IF NOT EXISTS local_photos (
       photoId TEXT PRIMARY KEY, uid TEXT, ticketId TEXT, reportDraftId TEXT,
       path TEXT, sha256 TEXT, metadata TEXT, status TEXT);
+    CREATE INDEX IF NOT EXISTS queue_ready ON sync_queue(uid, nextRetryAt, seq)
+      WHERE status IN ('PENDING','FAILED_RETRYABLE');
+    CREATE INDEX IF NOT EXISTS queue_unfinished ON sync_queue(uid, ticketId, seq) WHERE status!='DONE';
     UPDATE sync_queue SET status='PENDING' WHERE status='SYNCING';
   `);
   return db;

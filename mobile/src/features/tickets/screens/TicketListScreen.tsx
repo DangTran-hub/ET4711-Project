@@ -21,7 +21,7 @@ const filters = [undefined, ...Object.keys(statuses) as Status[]];
 
 export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () => Promise<void> }) {
   const model = useMyTickets(uid);
-  const { queue, online, duty, fix, jobs, error, gpsError } = model;
+  const { queue, online, duty, fix, jobs, error, gpsError, approval } = model;
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const showingQueue = tab === 'queue';
   useFocusEffect(useCallback(() => {
@@ -51,6 +51,20 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
         <Text style={s.muted}>{online ? 'Trực tuyến' : 'Ngoại tuyến'}</Text>
       </View>
       <View style={s.main}>
+        {approval && (
+          <View style={s.notice} accessibilityLiveRegion="polite">
+            <Feather name="check-circle" size={22} color="#087553" />
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={s.noticeTitle}>Đã duyệt nghiệm thu</Text>
+              <Text numberOfLines={2} style={s.muted}>
+                {[approval.deviceName, approval.siteName].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+            <Pressable accessibilityRole="button" hitSlop={10} onPress={model.dismissNotice}>
+              <Text style={s.noticeTitle}>Đã xem</Text>
+            </Pressable>
+          </View>
+        )}
         {showingQueue ? <QueueScreen {...model} /> : <>
         <View style={s.shift}>
           <View style={{ flex: 1, gap: 5 }}>
@@ -130,6 +144,9 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
 }
 
 const s = StyleSheet.create({
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12,
+    padding: 14, borderRadius: 12, backgroundColor: '#e1f7ed' },
+  noticeTitle: { fontWeight: '600', color: '#086344' },
   switch: { width: 50, padding: 2, borderRadius: 20 },
   thumb: { width: 26, height: 26, borderRadius: 13, backgroundColor: 'white', elevation: 3 },
   page: { flex: 1, backgroundColor: 'white' },

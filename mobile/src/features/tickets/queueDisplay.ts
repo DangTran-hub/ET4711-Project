@@ -38,10 +38,15 @@ export function groupQueue(tasks: Task[]) {
   return Array.from(groups.values());
 }
 
+export function sendingLabel(type: Task['type']) {
+  if (type === 'UPLOAD_PHOTO') return 'Đang tải ảnh lên';
+  if (type === 'SUBMIT_REPORT') return 'Đang gửi báo cáo';
+  return 'Đang gửi xác nhận có mặt';
+}
+
 export function queueStatus(task: Task, online: boolean, submitted = false) {
   const checkIn = task.type === 'CHECK_IN';
   const network = checkIn && task.lastErrorCode === 'NETWORK';
-  const action = labels[task.type];
   if (task.status === 'FAILED_PERMANENT' || task.status === 'BLOCKED') {
     if (task.type === 'SUBMIT_REPORT' && task.status === 'FAILED_PERMANENT' &&
       ['INVALID_BODY', 'PHOTO_HASH_MISMATCH'].includes(task.lastErrorCode ?? '')) {
@@ -65,8 +70,10 @@ export function queueStatus(task: Task, online: boolean, submitted = false) {
     }
     return { title: 'Cần xử lý', message, retry: network && online, failed: true };
   }
-  if (task.status === 'SYNCING') return { title: 'Đang gửi', message: action };
   if (!online) return { title: 'Chờ kết nối', message: 'Dữ liệu đã lưu trên thiết bị.' };
+  if (task.status === 'SYNCING') return { title: sendingLabel(task.type),
+    message: task.type === 'SUBMIT_REPORT' ? 'Đang chờ máy chủ kiểm tra và tiếp nhận báo cáo.'
+      : 'Dữ liệu đã lưu trên thiết bị. Bạn có thể tiếp tục làm việc.' };
   if (task.status === 'FAILED_RETRYABLE') {
     return { title: 'Chờ gửi lại', message: 'Ứng dụng sẽ tự thử lại.', retry: network };
   }

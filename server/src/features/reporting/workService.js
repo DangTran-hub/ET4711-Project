@@ -1,6 +1,6 @@
 const { Timestamp } = require('firebase-admin/firestore')
 const { ApiError } = require('../../apiError')
-const { valid, uuid, checkPosition, parseReport, verifyFile, reportFlags } = require('./evidence')
+const { valid, uuid, checkPosition, parseReport, verifyFile, verifyPhotos, reportFlags } = require('./evidence')
 
 async function authorize(reader, db, ref, uid) {
   const profile = await reader.get(db.collection('users').doc(uid))
@@ -64,7 +64,7 @@ async function submit({ db, bucket }, uid, body) {
   valid(typeof body.wasDelayedOffline === 'boolean')
   const report = { ...parseReport(body), technicianUid: uid, status, receivedAt: at,
     reviewedBy: null, reviewedAt: null, rejectReason: null, schemaVersion: 1 }
-  for (const photo of report.photos) await verifyFile(bucket, photo, 'image/jpeg')
+  await verifyPhotos(bucket, report.photos)
   if (report.onsiteSignature) await verifyFile(bucket, report.onsiteSignature, 'image/png')
 
   return db.runTransaction(async tx => {

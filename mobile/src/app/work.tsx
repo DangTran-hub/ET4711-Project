@@ -5,7 +5,14 @@ import { CameraScreen } from '@/features/reporting';
 
 export default function Work() {
   const { id, camera } = useLocalSearchParams<{ id: string; camera?: string }>();
-  const { work, queue, error, loading, retry } = useTicket(id);
+  const { work, queue, error, loading, retry, approval } = useTicket(id);
+  if (approval && !work) return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 24 }}>
+      <Text style={{ color: '#086344', fontSize: 20, fontWeight: '600' }}>Đã duyệt nghiệm thu</Text>
+      <Text>{approval.deviceName}</Text>
+      <Button title="Quay lại công việc" onPress={() => router.dismissTo('/')} />
+    </View>
+  );
   if (error || !work || !queue) return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 }}>
       <Text>{error || (loading ? 'Đang tải phiếu…' : 'Không tìm thấy phiếu.')}</Text>

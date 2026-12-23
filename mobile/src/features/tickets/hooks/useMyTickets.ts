@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { observeDuty, trackShift, writeDuty, type Fix } from '../services/dutyService';
-import { watchJobs } from '../services/ticketService';
+import { dismissApproval, watchJobs } from '../services/ticketService';
+import type { Approval } from '../approvals';
 import type { Job, Status } from '../jobs';
 import { queuedTasks, retryNetworkCheckIn, retryPhoto, runWorker, subscribe } from '@/features/sync-queue';
 
 export function useMyTickets(uid: string) {
   const [jobs, setJobs] = useState<Job[]>();
+  const [approvals, setApprovals] = useState<Approval[]>([]);
   const [queue, setQueue] = useState<ReturnType<typeof queuedTasks>>([]);
   const [queueLoading, setQueueLoading] = useState(true);
   const [queueError, setQueueError] = useState('');
@@ -51,7 +53,7 @@ export function useMyTickets(uid: string) {
       setJobs(items);
       setOnline(connected);
       if (!connected) setFix(undefined);
-    }, setError);
+    }, setError, setApprovals);
     const unsubscribe = observeDuty(uid, enabled => {
       setDuty(enabled);
       if (!enabled) { setFix(undefined); setGpsError(false); }
@@ -95,7 +97,16 @@ export function useMyTickets(uid: string) {
     }
   }
 
+  function dismissNotice() {
+    try {
+      if (approvals.length) setApprovals(dismissApproval(uid, approvals[0].ticketId));
+    } catch {
+      setError('Không lưu được trạng thái thông báo.');
+    }
+  }
+
   return {
+    approval: approvals[0], dismissNotice,
     jobs, visible: jobs?.filter(job => !filter || job.status === filter),
     queueLoading, queueError, refreshQueue, retryCheckIn, retryUpload,
     filter, setFilter, queue,

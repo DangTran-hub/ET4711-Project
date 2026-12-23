@@ -111,6 +111,18 @@ async function verifyFile(bucket, evidence, mime) {
   }
 }
 
+async function verifyPhotos(bucket, photos) {
+  // Bound simultaneous downloads and preserve the first failure in report order.
+  const batchSize = 2
+  for (let i = 0; i < photos.length; i += batchSize) {
+    const results = await Promise.allSettled(photos.slice(i, i + batchSize).map(async photo => {
+      await verifyFile(bucket, photo, 'image/jpeg')
+    }))
+    const failure = results.find(result => result.status === 'rejected')
+    if (failure) throw failure.reason
+  }
+}
+
 function reportFlags(report, ticket, start, delayed, initial, duplicate) {
   const codes = new Set(initial.map(f => f.code))
   const { receivedAt, completedAt, onsiteSignature } = report
@@ -128,4 +140,4 @@ function reportFlags(report, ticket, start, delayed, initial, duplicate) {
   return Array.from(codes, flag)
 }
 
-module.exports = { valid, uuid, checkPosition, parseReport, verifyFile, reportFlags }
+module.exports = { valid, uuid, checkPosition, parseReport, verifyFile, verifyPhotos, reportFlags }

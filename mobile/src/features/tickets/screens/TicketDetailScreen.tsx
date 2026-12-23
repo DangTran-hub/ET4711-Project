@@ -29,13 +29,14 @@ export function TicketDetailScreen({ work, queue }: Props) {
       <StatusBar style="dark" />
       <View style={[s.row, s.header]}>
         <Pressable hitSlop={12} onPress={() => router.dismissTo('/')}><Ionicons name="arrow-back" size={24} /></Pressable>
-        <Text numberOfLines={1} ellipsizeMode="middle" style={[s.title, { flex: 1 }]}>Chi tiết phiếu #{work.id}</Text>
+        <Text style={[s.title, { flex: 1 }]}>Chi tiết phiếu</Text>
         <Text style={[s.pill, { backgroundColor, color }]}>{statuses[work.status]}</Text>
       </View>
       <ScrollView contentContainerStyle={s.content}>
         <View style={s.card}>
           <Text style={s.title}>{work.deviceName}</Text>
-          <Text style={s.muted}>{work.siteName || work.description}</Text>
+          {work.siteName && <Text style={s.muted}>{work.siteName}</Text>}
+          <Text style={s.line}>{work.description}</Text>
           <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
             <Text style={[s.pill, { color: '#ad5405', backgroundColor: '#fff7e5' }]}>
               <Ionicons name="timer-outline" size={14} /> SLA: {work.slaMinutes} phút ({countdown(work.slaDeadline - now)})

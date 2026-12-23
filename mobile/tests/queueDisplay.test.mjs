@@ -5,6 +5,13 @@ import { groupQueue, queueStatus } from '../src/features/tickets/queueDisplay.ts
 const failed = { ticketId: 'A', type: 'CHECK_IN', status: 'FAILED_PERMANENT', lastErrorCode: 'NETWORK' };
 const photo = { ticketId: 'A', type: 'UPLOAD_PHOTO', status: 'BLOCKED', lastErrorCode: null };
 
+test('sync distinguishes photo transfer, report verification and connection loss', () => {
+  const task = { ...photo, status: 'SYNCING' };
+  assert.equal(queueStatus(task, true).title, 'Đang tải ảnh lên');
+  assert.match(queueStatus({ ...task, type: 'SUBMIT_REPORT' }, true).message, /máy chủ/);
+  assert.equal(queueStatus(task, false).title, 'Chờ kết nối');
+});
+
 test('invalid submitted evidence offers repair only after failure and while online', () => {
   for (const lastErrorCode of ['INVALID_BODY', 'PHOTO_HASH_MISMATCH']) {
     const task = { ...failed, type: 'SUBMIT_REPORT', lastErrorCode };

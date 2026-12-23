@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { randomUUID, createHash } = require('node:crypto')
 const { Timestamp, getFirestore } = require('firebase-admin/firestore')
-const { checkPosition, parseReport, verifyFile, reportFlags } = require('../src/features/reporting/evidence')
+const { checkPosition, parseReport, verifyFile, verifyPhotos, reportFlags } = require('../src/features/reporting/evidence')
 const { createApp } = require('../src/app')
 const { assertReviewable } = require('../src/features/reporting/reviewService')
 const { once } = require('node:events')
@@ -13,6 +13,26 @@ const capturedAt = now.toDate().toISOString()
 const fix = { capturedAt, location, accuracy: 50, mockLocationDetected: false }
 const check = { ...fix, clientEventId: randomUUID(), wasDelayedOffline: false }
 const bytes = Buffer.from('ffd8ffe000104a464946000101ffd9', 'hex')
+test('photo checks overlap in pairs, verify the final photo and stop on failure', async () => {
+  let active = 0, peak = 0, checked = 0
+  const bucket = { file: () => ({
+    getMetadata: async () => [{ contentType: 'image/jpeg', size: bytes.length }],
+    download: async () => {
+      peak = Math.max(peak, ++active)
+      await new Promise(resolve => setImmediate(resolve))
+      active--
+      checked++
+      return [bytes]
+    },
+  }) }
+  const photo = { sizeBytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }
+  await verifyPhotos(bucket, Array(5).fill(photo))
+  assert.equal(peak, 2)
+  assert.equal(checked, 5)
+  await assert.rejects(verifyPhotos(bucket, [photo, { ...photo, sha256: '' }, photo]), { code: 'PHOTO_HASH_MISMATCH' })
+  assert.equal(checked, 7)
+})
+
 function report(ticketId) {
   const clientReportId = randomUUID()
   const photos = ['BEFORE', 'AFTER'].map(phase => {
