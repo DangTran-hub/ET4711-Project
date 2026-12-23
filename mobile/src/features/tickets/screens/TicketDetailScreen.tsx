@@ -1,3 +1,4 @@
+import { colors } from '@/components/colors';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -81,13 +82,13 @@ export function TicketDetailScreen({ work, queue }: Props) {
 }
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: 'white' },
-  content: { flexGrow: 1, padding: 16, gap: 16, backgroundColor: '#f7f9fb' },
+  content: { flexGrow: 1, padding: 16, gap: 16, backgroundColor: colors.canvas },
   row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  header: { padding: 16, borderBottomWidth: 1, borderColor: '#dfe4ec' },
-  card: { backgroundColor: 'white', borderRadius: 12, borderWidth: 1, borderColor: '#dfe4ec',
+  header: { padding: 16, borderBottomWidth: 1, borderColor: colors.line },
+  card: { backgroundColor: 'white', borderRadius: 18, borderWidth: 1, borderColor: colors.line,
     padding: 16, gap: 11, elevation: 3, shadowColor: '#51617a' },
-  title: { fontSize: 20, fontWeight: '700', color: '#151d2d' },
-  muted: { fontSize: 14, color: '#616a78' },
+  title: { fontSize: 20, fontWeight: '700', color: colors.navy },
+  muted: { fontSize: 14, color: colors.muted },
   small: { fontSize: 12, color: '#515b6d' },
   pill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5,
     fontSize: 12, fontWeight: '600', borderRadius: 20 },
@@ -95,8 +96,8 @@ const s = StyleSheet.create({
   fail: { backgroundColor: '#fff0ef', color: '#ad2523' },
   line: { color: '#192234', fontSize: 14 },
   bold: { fontWeight: '700' },
-  footer: { padding: 16, alignItems: 'center', gap: 9, borderTopWidth: 1, borderColor: '#dfe4ec' },
-  button: { flexDirection: 'row', gap: 8, borderRadius: 9, backgroundColor: '#2962ec', height: 48,
+  footer: { padding: 16, alignItems: 'center', gap: 9, borderTopWidth: 1, borderColor: colors.line },
+  button: { flexDirection: 'row', gap: 8, borderRadius: 14, backgroundColor: colors.blue, minHeight: 52,
     alignSelf: 'stretch', justifyContent: 'center', alignItems: 'center' },
   action: { color: 'white', fontSize: 16, fontWeight: '600' },
 });

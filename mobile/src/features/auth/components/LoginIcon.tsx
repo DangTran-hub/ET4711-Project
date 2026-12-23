@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
 
 const icons = {
-  tower: require('./tower.svg'),
   mail: require('./mail.svg'),
   lock: require('./lock.svg'),
   hidden: require('./hidden.svg'),

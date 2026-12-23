@@ -2,13 +2,11 @@
   .dispatcher.technician-browser { grid-template: 52px 1fr / 213px minmax(0, 1fr); }
   .technician-browser header { padding: 0 17px; color: inherit; }
   .technician-browser header strong { font-size: 18px; }
-  .technician-browser aside { padding: 0 12px; }
-  .technician-browser aside strong { height: 77px; font-size: 21px; }
   .technician-browser aside :is(div, button) { height: 40px; font-size: 14.5px; font-weight: 430; gap: 10px; }
   .technician-browser aside .create-ticket { font-size: 13px; margin-bottom: 16px; }
 }
 @media (max-width: 1020px) {
-  .dispatcher.ticket-browser aside { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dispatcher.ticket-browser aside { display: flex; flex-wrap: wrap; gap: 6px; padding: .625rem; }
   .dispatcher.ticket-browser aside button:not(.create-ticket) { display: flex; width: auto; margin: 0; }
 }
 
@@ -20,7 +18,7 @@
 .tech-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .tech-summary > div, .tech-table {
   border: var(--line);
-  border-radius: 9px;
+  border-radius: 14px;
   background: white;
   box-shadow: 0 1px 3px #15254512;
 }

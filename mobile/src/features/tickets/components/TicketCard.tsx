@@ -1,3 +1,4 @@
+import { colors } from '@/components/colors';
 import Feather from '@expo/vector-icons/Feather';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -78,13 +79,13 @@ export function TicketCard({ job, location, onPress, task }: Props) {
 
 const s = StyleSheet.create({
   card: {
-    marginHorizontal: 16, marginBottom: 12, padding: 14, paddingVertical: 15, gap: 7, backgroundColor: 'white',
-    borderWidth: 1, borderColor: '#dfe2e7', borderRadius: 12, elevation: 2, shadowColor: '#737989',
+    marginHorizontal: 16, marginBottom: 12, padding: 17, gap: 11, backgroundColor: 'white',
+    borderWidth: 1, borderColor: colors.line, borderRadius: 18, elevation: 2, shadowColor: '#34517e',
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontSize: 17, fontWeight: '500', color: '#101827' },
-  muted: { color: '#596274', fontSize: 12.5 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 2 },
+  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  muted: { color: colors.muted, fontSize: 13 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 12, borderTopWidth: 1, borderColor: colors.line },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 20, paddingHorizontal: 8, minHeight: 24 },
   label: { fontSize: 12.5, fontWeight: '500' },
 });

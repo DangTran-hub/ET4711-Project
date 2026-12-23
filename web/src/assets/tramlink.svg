@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="305 173 734 219">
+  <defs>
+    <linearGradient id="signal" x1="0" y1=".65" x2="1" y2=".35">
+      <stop stop-color="#285fe5"/>
+      <stop offset="1" stop-color="#09cfee"/>
+    </linearGradient>
+    <linearGradient id="loop">
+      <stop stop-color="#265ee5"/>
+      <stop offset=".3" stop-color="#1b54b5"/>
+      <stop offset=".5" stop-color="#204888"/>
+      <stop offset=".76" stop-color="#0eb8ea"/>
+      <stop offset="1" stop-color="#08cfee"/>
+    </linearGradient>
+    <linearGradient id="beacon" x1=".75" y1=".1" x2=".3" y2="1">
+      <stop stop-color="#0cd9f4"/>
+      <stop offset="1" stop-color="#255bdf"/>
+    </linearGradient>
+  </defs>
+  <g id="tower">
+    <g fill="none" stroke-linecap="round">
+      <path stroke="url(#signal)" stroke-width="8" d="M334.5 178a71 71 0 0 0 0 91M348 191a52 52 0 0 0 0 65M362 204a33 33 0 0 0-1 39M445.5 178a71 71 0 0 1 0 91M432 191a52 52 0 0 1 0 65M418 204a33 33 0 0 1 1 39"/>
+      <g stroke-width="16">
+        <path stroke="url(#loop)" d="M390 231 317 358C307 376 325 390 340 379L409 326M390 231 463 358C473 376 455 390 440 379L371 326"/>
+        <path stroke="url(#signal)" d="M390 231 361 282Q349 308 371 326L390 340"/>
+        <path stroke="url(#signal)" d="M340 379 409 326Q431 308 419 282L390 231"/>
+      </g>
+    </g>
+    <circle cx="390" cy="224" r="18.4" fill="url(#beacon)"/>
+  </g>
+  <g fill="#0f172a" fill-rule="evenodd">
+    <path d="M505.5 224.5H577.5V240H551V314.5H532.5V240H505.5Z"/>
+    <path d="M579.5 247.5H597V259Q603 243 619.5 247V264Q598 258 598 278V314.5H579.5Z"/>
+    <path d="M624.5 266Q628 246 654 246Q682 246 682 269V314.5H664.5V305Q659 316 644 316C615 316 614 280 642 276L658 274Q664 273 664 270C664 256 644 257 641 268ZM664 283C656 287 640 284 640 295Q640 303 650 303Q665 302 664 289Z"/>
+    <ellipse cx="652.8" cy="330.8" rx="10" ry="9.4"/>
+    <path d="M694.5 247.5H712V258C718 243 742 242 749 259C758 240 792 241 792 268V314.5H773.5V274C773.5 257 752 258 752 275V314.5H734V274C734 257 713 258 713 275V314.5H694.5Z"/>
+    <path d="M805 224.5H823.5V299H861.5V314.5H805ZM871 247.5H889V314.5H871Z"/>
+    <ellipse cx="879.7" cy="229.4" rx="10.2" ry="9.9"/>
+    <path d="M902 247.5H919.5V258C929 239 962.5 242 962.5 271V314.5H944V275C944 256 920 258 920 276V314.5H902ZM975 224.5H993V274L1015 247.5H1036.5L1011 276.5L1038 314.5H1016L998 287L993 293V314.5H975Z"/>
+  </g>
+</svg>

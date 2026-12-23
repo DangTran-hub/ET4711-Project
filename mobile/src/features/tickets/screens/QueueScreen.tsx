@@ -1,10 +1,11 @@
+import { colors } from '@/components/colors';
 import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { useMyTickets } from '../hooks/useMyTickets';
 import { groupQueue, queueStatus } from '../queueDisplay';
 
-const blue = '#285fe5';
+const { blue } = colors;
 type Props = Pick<ReturnType<typeof useMyTickets>, 'jobs' | 'queue' | 'online' | 'queueLoading' |
   'queueError' | 'refreshQueue' | 'retryCheckIn' | 'retryUpload'>;
 
@@ -88,15 +89,15 @@ const s = StyleSheet.create({
   icon: { backgroundColor: '#eaf1ff', borderRadius: 36, padding: 18 },
   list: { padding: 16, gap: 14 },
   summary: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 6 },
-  card: { padding: 16, borderRadius: 14, backgroundColor: 'white', borderWidth: 1, borderColor: '#dfe2e7', gap: 12 },
+  card: { padding: 16, borderRadius: 18, backgroundColor: 'white', borderWidth: 1, borderColor: colors.line, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   column: { flex: 1, gap: 4 },
-  title: { color: '#101727', fontSize: 17, fontWeight: '700' },
+  title: { color: colors.navy, fontSize: 17, fontWeight: '700' },
   body: { color: '#515e72', fontSize: 14, lineHeight: 21 },
   items: { color: '#303d51', fontSize: 14, lineHeight: 21, borderTopWidth: 1, borderColor: '#edf0f5', paddingTop: 12 },
   status: { backgroundColor: '#eff5ff', borderRadius: 10, padding: 12, gap: 5 },
   warning: { backgroundColor: '#fff1ef' },
   label: { fontSize: 14, fontWeight: '700' },
-  button: { borderRadius: 10, backgroundColor: blue, minHeight: 48, paddingHorizontal: 18, justifyContent: 'center' },
+  button: { borderRadius: 14, backgroundColor: blue, minHeight: 48, paddingHorizontal: 18, justifyContent: 'center' },
   buttonText: { color: 'white', textAlign: 'center', fontWeight: '600', fontSize: 15 },
 });

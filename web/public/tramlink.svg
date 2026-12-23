@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="280 173 220 220">
+  <defs>
+    <linearGradient id="signal" x1="0" y1=".65" x2="1" y2=".35">
+      <stop stop-color="#285fe5"/>
+      <stop offset="1" stop-color="#09cfee"/>
+    </linearGradient>
+    <linearGradient id="loop">
+      <stop stop-color="#265ee5"/>
+      <stop offset=".3" stop-color="#1b54b5"/>
+      <stop offset=".5" stop-color="#204888"/>
+      <stop offset=".76" stop-color="#0eb8ea"/>
+      <stop offset="1" stop-color="#08cfee"/>
+    </linearGradient>
+    <linearGradient id="beacon" x1=".75" y1=".1" x2=".3" y2="1">
+      <stop stop-color="#0cd9f4"/>
+      <stop offset="1" stop-color="#255bdf"/>
+    </linearGradient>
+  </defs>
+  <g id="tower">
+    <g fill="none" stroke-linecap="round">
+      <path stroke="url(#signal)" stroke-width="8" d="M334.5 178a71 71 0 0 0 0 91M348 191a52 52 0 0 0 0 65M362 204a33 33 0 0 0-1 39M445.5 178a71 71 0 0 1 0 91M432 191a52 52 0 0 1 0 65M418 204a33 33 0 0 1 1 39"/>
+      <g stroke-width="16">
+        <path stroke="url(#loop)" d="M390 231 317 358C307 376 325 390 340 379L409 326M390 231 463 358C473 376 455 390 440 379L371 326"/>
+        <path stroke="url(#signal)" d="M390 231 361 282Q349 308 371 326L390 340"/>
+        <path stroke="url(#signal)" d="M340 379 409 326Q431 308 419 282L390 231"/>
+      </g>
+    </g>
+    <circle cx="390" cy="224" r="18.4" fill="url(#beacon)"/>
+  </g>
+</svg>

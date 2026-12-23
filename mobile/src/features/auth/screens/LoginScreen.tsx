@@ -5,6 +5,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
+import { Image } from 'expo-image';
+import { colors } from '@/components/colors';
 import { LoginIcon } from '../components/LoginIcon';
 import { useLogin } from '../hooks/useLogin';
 
@@ -18,19 +20,21 @@ export function LoginScreen({ session }: { session: ReturnType<typeof useLogin> 
 
   return (
     <SafeAreaView style={styles.page}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.form}>
-          <LoginIcon name="tower" size={styles.tower.width} />
-          <Text style={styles.brand}>TrạmLink</Text>
-          <Text accessibilityRole="header" style={styles.heading}>
-            Đăng nhập Kỹ thuật viên
-          </Text>
+          <View style={styles.brand}>
+            <Image source={require('../../../../assets/logo.png')} contentFit="contain"
+              accessibilityLabel="TrạmLink · Hệ thống điều phối & nghiệm thu bảo trì" style={styles.logo} />
+          </View>
+          <Text accessibilityRole="header" style={styles.heading}>Đăng nhập</Text>
+          <Text style={styles.description}>Dành cho kỹ thuật viên bảo trì</Text>
+          <Text style={styles.caption}>Email</Text>
           <View style={styles.field}>
             <LoginIcon name="mail" size={iconSize} />
             <TextInput
               accessibilityLabel="Email"
-              placeholder="Email"
+              placeholder="kythuat@tramlink.vn"
               placeholderTextColor="#505969"
               style={styles.input}
               autoCapitalize="none"
@@ -44,12 +48,13 @@ export function LoginScreen({ session }: { session: ReturnType<typeof useLogin> 
               onChangeText={setEmail}
             />
           </View>
-          <View style={[styles.field, styles.password]}>
+          <Text style={styles.caption}>Mật khẩu</Text>
+          <View style={styles.field}>
             <LoginIcon name="lock" size={iconSize} />
             <TextInput
               ref={passwordInput}
               accessibilityLabel="Mật khẩu"
-              placeholder="Mật khẩu"
+              placeholder="Nhập mật khẩu"
               placeholderTextColor="#505969"
               style={styles.input}
               autoCapitalize="none"
@@ -92,38 +97,30 @@ export function LoginScreen({ session }: { session: ReturnType<typeof useLogin> 
   );
 }
 
-// Dimensions follow the 420-point reference, capped for wider displays.
 function makeStyles(s: number) {
   return StyleSheet.create({
-    page: { flex: 1, backgroundColor: 'white' },
-    content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 },
-    form: { width: 389 * s, paddingTop: 4 * s, left: 0.6 * s, alignItems: 'center' },
-    tower: { width: 117 * s },
-    brand: {
-      fontSize: 56 * s, fontWeight: '900', letterSpacing: -1.3 * s,
-      marginTop: 7 * s, color: 'black', includeFontPadding: false,
-    },
-    heading: {
-      fontSize: 34 * s, fontWeight: '900', letterSpacing: -0.15 * s, color: 'black',
-      marginTop: 60 * s, marginBottom: 41 * s, textAlign: 'center', includeFontPadding: false,
-    },
-    field: {
-      width: '100%', minHeight: 62 * s, borderWidth: 1.3 * s, borderColor: '#c9d1df',
-      borderRadius: 15 * s, flexDirection: 'row', alignItems: 'center', paddingLeft: 21 * s,
-    },
-    icon: { width: 30 * s },
-    input: { flex: 1, color: 'black', paddingHorizontal: 21 * s, fontSize: 23.5 * s, fontWeight: '500', letterSpacing: -0.52 * s, minHeight: 48 },
-    password: { marginTop: 23 * s },
-    toggle: { width: 70 * s, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-    feedback: { minHeight: 56 * s, justifyContent: 'center' },
-    error: { color: '#b42318', textAlign: 'center', fontSize: 16 },
-    button: {
-      backgroundColor: '#0055f6', borderRadius: 15 * s, width: '100%',
-      minHeight: 72 * s, alignItems: 'center', justifyContent: 'center',
-    },
-    label: { color: 'white', includeFontPadding: false, fontSize: 29 * s, fontWeight: '900', letterSpacing: -0.7 * s },
-    notice: { flexDirection: 'row', alignItems: 'center', gap: 14 * s, marginTop: 65 * s, paddingLeft: 2 * s },
-    info: { width: 26 * s },
-    note: { fontSize: 21.3 * s, fontWeight: '500', letterSpacing: -0.6 * s, color: 'black', flexShrink: 1 },
+    page: { flex: 1, backgroundColor: colors.navy },
+    content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 24 },
+    form: { width: 388 * s, backgroundColor: 'white', paddingHorizontal: 24 * s,
+      borderRadius: 24, paddingBottom: 26, overflow: 'hidden' },
+    brand: { backgroundColor: '#f3f9ff', paddingVertical: 32 * s, marginHorizontal: -24 * s,
+      borderBottomWidth: 1, borderColor: colors.line, alignItems: 'center' },
+    logo: { width: 310 * s, aspectRatio: 734 / 219 },
+    heading: { fontSize: 28, fontWeight: '700', letterSpacing: -0.7, color: colors.navy, marginTop: 24 },
+    description: { color: colors.muted, marginTop: 4, fontSize: 15, marginBottom: 6 },
+    caption: { color: colors.navy, fontWeight: '600', marginTop: 18, marginBottom: 7 },
+    field: { minHeight: 54, borderWidth: 1, borderColor: '#c8d4e5', borderRadius: 13,
+      flexDirection: 'row', alignItems: 'center', paddingLeft: 14 },
+    icon: { width: 21 },
+    input: { flex: 1, color: colors.navy, paddingHorizontal: 12, fontSize: 16, minHeight: 50 },
+    toggle: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+    feedback: { minHeight: 24, justifyContent: 'center' },
+    error: { color: '#b42318', paddingVertical: 8, fontSize: 15 },
+    button: { backgroundColor: colors.blue, borderRadius: 13, minHeight: 54,
+      alignItems: 'center', justifyContent: 'center' },
+    label: { color: 'white', fontSize: 17, fontWeight: '700' },
+    notice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 20 },
+    info: { width: 17 },
+    note: { fontSize: 13, color: colors.muted, flexShrink: 1 },
   });
 }

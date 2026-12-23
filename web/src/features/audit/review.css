@@ -166,7 +166,6 @@
 @media (max-width: 1020px) {
   .dispatcher.review-layout { grid-template: 55px auto minmax(0, 1fr) / minmax(0, 1fr); }
   .review-layout aside { display: flex; align-items: center; padding: 4px; border-bottom: var(--line); }
-  .review-layout aside strong { display: none; }
   .review-layout aside :is(button, div) { flex: none; width: auto; margin: 0; font-size: 13px; }
   .review-layout aside .create-ticket { margin: 0; }
 }

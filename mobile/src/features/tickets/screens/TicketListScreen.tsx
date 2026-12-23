@@ -1,3 +1,5 @@
+import { colors } from '@/components/colors';
+import { Image } from 'expo-image';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StatusBar } from 'expo-status-bar';
@@ -14,9 +16,7 @@ import { palette, TicketCard } from '../components/TicketCard';
 import { useMyTickets } from '../hooks/useMyTickets';
 import { statuses, type Status } from '../jobs';
 
-const blue = '#285fe5';
-const green = '#20b687';
-const gray = '#606a7c';
+const { blue, mint: green, muted: gray } = colors;
 const filters = [undefined, ...Object.keys(statuses) as Status[]];
 
 export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () => Promise<void> }) {
@@ -46,6 +46,7 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
     <SafeAreaView style={s.page}>
       <StatusBar style="dark" />
       <View style={s.header}>
+        <Image source={require('../../../../assets/mark.png')} style={s.logo} accessibilityLabel="TrạmLink" />
         <Text accessibilityRole="header" style={s.heading}>{showingQueue ? 'Hàng đợi' : 'Công việc của tôi'}</Text>
         <View style={[s.dot, { backgroundColor: online ? green : gray }]} />
         <Text style={s.muted}>{online ? 'Trực tuyến' : 'Ngoại tuyến'}</Text>
@@ -71,7 +72,7 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
             <Text style={s.title}>Ca trực</Text>
             <Pressable disabled={!gpsError} onPress={() => Linking.openSettings()} style={s.row}>
               <View style={[s.dot, { backgroundColor: duty ? green : gray }]} />
-              <Text style={[s.muted, gpsError && s.link]}>
+              <Text style={[s.shiftStatus, gpsError && s.settings]}>
                 {duty === undefined ? 'Đang tải…' : !duty ? 'Ngoài ca trực' : gpsError
                   ? 'Bật GPS và cấp quyền vị trí' : online ? 'Đang trong ca • ' + gps : 'Đang trong ca'}
               </Text>
@@ -150,27 +151,29 @@ const s = StyleSheet.create({
   switch: { width: 50, padding: 2, borderRadius: 20 },
   thumb: { width: 26, height: 26, borderRadius: 13, backgroundColor: 'white', elevation: 3 },
   page: { flex: 1, backgroundColor: 'white' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, minHeight: 74, paddingTop: 14,
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, minHeight: 68, gap: 4,
     borderBottomWidth: 1, borderColor: '#dce0e6' },
-  heading: { fontSize: 21, fontWeight: '700', color: '#101727', flex: 1 },
-  main: { flex: 1, backgroundColor: '#f8f9fb' },
-  shift: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 11,
-    margin: 16, marginBottom: 0, backgroundColor: 'white', borderRadius: 12, borderWidth: 1,
-    borderColor: '#dfe2e7', elevation: 2, shadowColor: '#737989' },
-  title: { fontSize: 17, fontWeight: '500', color: '#101727' },
+  logo: { width: 34, height: 34, marginRight: 3 },
+  heading: { fontSize: 20, fontWeight: '700', color: colors.navy, flex: 1 },
+  main: { flex: 1, backgroundColor: colors.canvas },
+  shift: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 16,
+    margin: 16, marginBottom: 0, backgroundColor: colors.navy, borderRadius: 18 },
+  title: { fontSize: 18, fontWeight: '700', color: 'white' },
+  shiftStatus: { color: '#d6e5fa', fontSize: 13, flexShrink: 1 },
+  settings: { color: colors.cyan, textDecorationLine: 'underline' },
   row: { flexDirection: 'row', alignItems: 'center' },
   dot: { height: 7, width: 7, borderRadius: 4, marginRight: 6 },
   selected: { color: blue, fontSize: 13, fontWeight: '500' },
   muted: { color: gray, fontSize: 12.5, flexShrink: 1 },
-  filters: { paddingHorizontal: 16, paddingVertical: 20, gap: 8 },
-  filter: { borderRadius: 20, paddingHorizontal: 9, minHeight: 30, justifyContent: 'center' },
+  filters: { paddingHorizontal: 16, paddingVertical: 15, gap: 8 },
+  filter: { borderRadius: 20, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
   label: { fontSize: 13, fontWeight: '500' },
   message: { textAlign: 'center', alignItems: 'center', padding: 12 },
   link: { color: blue, fontWeight: '500' },
   count: { position: 'absolute', left: 21, top: -6, minWidth: 18, lineHeight: 18, borderRadius: 10,
     backgroundColor: '#e8494e', color: 'white', textAlign: 'center', fontSize: 12 },
   nav: { borderTopWidth: 1, borderColor: '#dde0e4', flexDirection: 'row', minHeight: 69 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 10, gap: 9 },
-  highlight: { width: 64, height: 30, borderRadius: 20, backgroundColor: '#edf3ff',
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 10, gap: 7 },
+  highlight: { width: 64, height: 30, borderRadius: 20, backgroundColor: '#dceaff',
     alignItems: 'center', justifyContent: 'center', marginBottom: -4 },
 });

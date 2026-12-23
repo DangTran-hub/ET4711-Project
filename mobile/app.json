@@ -1,12 +1,17 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "TrạmLink",
+    "icon": "./assets/icon.png",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "mobile",
     "userInterfaceStyle": "automatic",
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/foreground.png",
+        "backgroundColor": "#0f172a"
+      },
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -18,7 +23,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF"
+          "image": "./assets/mark.png",
+          "imageWidth": 112,
+          "backgroundColor": "#0f172a"
         }
       ]
     ],

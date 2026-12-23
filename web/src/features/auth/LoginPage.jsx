@@ -1,21 +1,16 @@
+import logo from '../../assets/logo.png'
 import LoginForm from './components/LoginForm'
-import AccessNotice from './components/AccessNotice'
 import './login.css'
 
 export default function LoginPage({ status, error, submit }) {
   return (
     <main className="login">
-      <section className="login-card login-panel">
+      <section className="login-panel" aria-labelledby="login-title">
         <div className="login-brand">
-          <svg viewBox="0 0 60 70" fill="none" stroke="currentColor" strokeWidth="5" aria-hidden="true">
-            <circle cx="30" cy="22" r="4.5" />
-            <path d="M13 3a25 25 0 0 0 0 39m34-39a25 25 0 0 1 0 39M20 11a14 14 0 0 0 0 22m20-22a14 14 0 0 1 0 22M28 26 13 69m19-43 14 43M17 58h25M22 44h15L21 57m2-13 15 13" />
-          </svg>
-          TrạmLink
+          <img src={logo} alt="TrạmLink · Hệ thống điều phối & nghiệm thu bảo trì" />
         </div>
-        <LoginForm submit={submit} loading={status === 'LOADING'} error={error} />
+        <LoginForm submit={submit} status={status} error={error} />
       </section>
-      <AccessNotice status={status} />
     </main>
   )
 }

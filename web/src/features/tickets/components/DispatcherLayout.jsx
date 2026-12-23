@@ -1,3 +1,5 @@
+import logo from '../../../assets/tramlink.svg'
+
 const items = [
   ['Danh sách sự cố', 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11'],
   ['Nghiệm thu', 'M8 4H4v18h16V4h-4M8 2h8v4H8ZM8 13l3 3 5-5'],
@@ -12,7 +14,7 @@ export default function DispatcherLayout({ children, logout, browse, technicians
   return (
     <div className={technicians ? 'dispatcher ticket-browser technician-browser' : reviewing ? 'dispatcher review-layout' : browse ? 'dispatcher ticket-browser' : 'dispatcher'}>
       <header>
-        <Brand />
+        <strong><img src={logo} alt="TrạmLink" /></strong>
         <span>Điều phối và nghiệm thu bảo trì</span>
         <details>
           <summary className="dropdown">Trạm điều phối</summary>
@@ -28,7 +30,6 @@ export default function DispatcherLayout({ children, logout, browse, technicians
         </button>
       </header>
       <aside>
-        <Brand />
         <button className="primary create-ticket" onClick={onCreate} disabled={!onCreate}
           aria-current={!browse ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -54,17 +55,5 @@ export default function DispatcherLayout({ children, logout, browse, technicians
       </aside>
       <main>{children}</main>
     </div>
-  )
-}
-
-function Brand() {
-  return (
-    <strong>
-      <svg viewBox="0 0 60 70" fill="none" stroke="currentColor" strokeWidth="5" aria-hidden="true">
-        <circle cx="30" cy="22" r="4.5" />
-        <path d="M13 3a25 25 0 0 0 0 39m34-39a25 25 0 0 1 0 39M20 11a14 14 0 0 0 0 22m20-22a14 14 0 0 1 0 22M28 26 13 69m19-43 14 43M17 58h25M22 44h15L21 57m2-13 15 13" />
-      </svg>
-      TrạmLink
-    </strong>
   )
 }
