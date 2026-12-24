@@ -1,6 +1,7 @@
 const { initializeApp, deleteApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
-const { getFirestore, FieldValue } = require('firebase-admin/firestore')
+const { getFirestore } = require('firebase-admin/firestore')
+const { provisionUser } = require('../src/features/accounts/provisionUser')
 
 function parseOptions(args, env) {
   const [email, displayName, role, flag] = args
@@ -9,6 +10,12 @@ function parseOptions(args, env) {
     throw new Error('Usage: node server/scripts/create-user.js EMAIL "DISPLAY NAME" DISPATCHER|TECHNICIAN [--cloud]')
   }
 
+  const projectId = provisioningProject(flag, env)
+  if (!env.ET4711_NEW_USER_PASSWORD) throw new Error('Set ET4711_NEW_USER_PASSWORD.')
+  return { projectId, email: email.trim(), displayName: displayName.trim(), role, password: env.ET4711_NEW_USER_PASSWORD }
+}
+
+function provisioningProject(flag, env) {
   const projectId = env.GCLOUD_PROJECT?.trim()
   const cloud = flag === '--cloud'
   if (cloud) {
@@ -22,29 +29,7 @@ function parseOptions(args, env) {
     throw new Error('Local provisioning requires demo-et4711 and both emulator hosts. See web/README.md.')
   }
 
-  if (!env.ET4711_NEW_USER_PASSWORD) throw new Error('Set ET4711_NEW_USER_PASSWORD.')
-  return { projectId, email: email.trim(), displayName: displayName.trim(), role, password: env.ET4711_NEW_USER_PASSWORD }
-}
-
-async function provisionUser(auth, db, { email, displayName, password, role }) {
-  const { uid } = await auth.createUser({ email, displayName, password })
-  try {
-    await auth.setCustomUserClaims(uid, { role })
-    await db.collection('users').doc(uid).create({
-      email, displayName, role, isActive: true,
-      createdAt: FieldValue.serverTimestamp(),
-      schemaVersion: 1,
-    })
-    return uid
-  } catch (error) {
-    // Only roll back the Auth account created by this invocation.
-    try {
-      await auth.deleteUser(uid)
-    } catch {
-      console.error('Rollback failed. Check Auth and users/' + uid + ' manually.')
-    }
-    throw error
-  }
+  return projectId
 }
 
 async function main() {
@@ -65,4 +50,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { parseOptions, provisionUser }
+module.exports = { parseOptions, provisionUser, provisioningProject }

@@ -65,7 +65,7 @@ From the repo root start `firebase emulators:start --project demo-et4711 --only 
 - A manager role or any third role
 - Cancelling tickets, reassigning tickets to someone else, ticket priority levels
 - Structured technical measurements (text notes only)
-- Account management UI (accounts are created by script, see docs/05)
+- Account management beyond invitation-only dispatcher registration and active dispatchers creating technician accounts on the web (docs/05)
 - Payments, inventory, multi-language, multi-company, route optimization
 - iOS app (only Android is officially supported)
 - Absolute fraud prevention. Only risk reduction and flagging
@@ -85,6 +85,7 @@ From the repo root start `firebase emulators:start --project demo-et4711 --only 
 ## Configuration (single source of truth)
 | Name | Value | Meaning |
 |---|---|---|
+| `DISPATCHER_INVITE_HOURS` | 24 | Validity of a single-use dispatcher invitation |
 | `CHAT_TEXT_MAX` | 1000 | Maximum message length |
 | `CHAT_WINDOW` | 50 | Most recent messages per open thread |
 | `GEOFENCE_RADIUS_M` | 100 | Allowed radius for check-in |

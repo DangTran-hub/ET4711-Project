@@ -1,0 +1,82 @@
+.tech-heading .primary { padding: 10px 16px; margin-left: auto; }
+.provisioning header { padding: 0 16px; font-size: 13px; }
+.provisioning header .account-brand::before { content: none; }
+.provisioning header > span:last-of-type { color: #111827; font-weight: 600; }
+.provisioning aside { background: #10192b; }
+.provisioning { --gutter: clamp(1rem, 1.7vw, 2rem); }
+.provisioning main { padding: 0; background: #f8fafc; }
+@media (min-width: 1021px) {
+  .provisioning { grid-template-columns: 199px minmax(0,1fr); }
+  .provisioning aside { padding: 22px 11px; }
+  .provisioning aside .account-brand { justify-content: start; color: white; font-size: 19px; margin: 0 12px 21px; }
+  .provisioning aside :is(button,div) { font-size: 13px; height: 36px; gap: 11px; font-weight: 430; }
+  .provisioning aside :is(button,div) svg { width: 17px; }
+  .provisioning aside button.create-ticket { font-size: 12.5px; font-weight: 540; }
+  .provisioning aside button:not(.primary)[aria-current] svg { color: #bfdbfe; }
+  .provisioning aside button[aria-current] small::before {
+    content: ''; position: absolute; right: 100%; top: 0; width: 12px; height: 15px;
+    border: 1px solid #243860; border-width: 0 0 1px 1px; border-bottom-left-radius: 6px;
+  }
+  .provisioning aside button.create-ticket { padding: 0; gap: 6px; border-radius: 7px; }
+  .provisioning aside button:not(.primary)[aria-current] {
+    background: #1d4ed8; box-shadow: none; position: relative; margin-bottom: 44px;
+  }
+  .provisioning aside button[aria-current] small {
+    position: absolute; top: 41px; right: 0; width: 81%; padding: 7px 9px; text-align: left;
+    color: #bfdbfe; background: #162a52; border-radius: 6px; font-weight: 450;
+  }
+}
+.new-tech { min-height: 100%; display: flex; flex-direction: column; padding: 24px var(--gutter) 0; font-size: 11.5px; }
+.new-tech .roster-back { align-self: start; color: var(--muted); background: transparent; }
+.new-tech h1, .new-tech h2 { border: none; padding: 0; min-height: 0; }
+.new-tech h1 { font-size: 20px; margin: 10px 0 3px; }
+.new-tech > p { margin: 0 0 18px; color: #475569; font-size: 13px; }
+.account-grid { display: grid; grid-template-columns: 1.98fr 1fr; gap: 17px; padding-bottom: 12px; }
+.account-grid section { padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; }
+.account-grid > div:first-child section { background: white; box-shadow: 0 1px 2px #10225315; margin-bottom: 12px; padding-block: 14px; }
+.account-grid > div + div section { margin-bottom: 17px; }
+.new-tech h2 { font-size: 13px; font-weight: 590; margin-bottom: 9px; }
+.account-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.provisioning .new-tech input, .fixed-value {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 4px;
+  font-size: 12.5px; width: 100%; height: 30px; padding: 0 9px; border: 1px solid #cfd7e1; border-radius: 6px;
+}
+.fixed-value { min-height: 30px; height: auto; }
+.fixed-value, .provisioning .new-tech input[readonly] { background: #f8fafc; color: #475569; }
+.new-tech svg { width: 14px; color: var(--muted); }
+.new-tech b { background: #265fe6; padding: 3px 6px; border-radius: 12px; color: white; font-size: 9.5px; font-weight: 580; }
+.personal-info { grid-template-columns: 1fr; gap: 10px; }
+.role-note { padding: 10px 0; color: var(--muted); border-bottom: var(--line); }
+.active-account { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; font-size: 12.5px; }
+.active-account span { background: #14b884; border-radius: 12px; padding: 2px 2px 2px 15px; }
+.active-account span::before { content: ''; display: block; background: white; border-radius: 50%; width: 15px; height: 15px; }
+.new-tech .generate { color: #174bc9; float: right; }
+.tech-secret { position: relative; clear: both; }
+.provisioning .tech-secret input { padding-right: 38px; }
+.tech-secret button { position: absolute; right: 0; top: 0; width: 34px; height: 100%; background: transparent; display: grid; place-items: center; }
+.account-grid section p { margin: 15px 0 0; }
+.new-tech ul { list-style: none; padding: 0; margin: 13px 0 0; }
+.new-tech ul li::before { content: '✓'; color: #059669; margin-right: 7px; }
+.new-tech li + li { margin-top: 6px; }
+.new-tech ol { padding-left: 18px; margin: 0; }
+.new-tech footer {
+  position: sticky; bottom: 0; margin: auto calc(-1 * var(--gutter)) 0; background: white; border-top: var(--line);
+  display: flex; align-items: center; gap: 12px; padding: 12px var(--gutter); color: #475569;
+}
+.new-tech footer span { margin-right: auto; }
+.new-tech footer button { padding: 5px 10px; font-weight: 530; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+.new-tech footer .primary { background: #265fe6; border-radius: 6px; font-weight: 560; }
+.new-tech footer button:not(.primary) { border: var(--line); }
+.new-tech [role=alert] { color: #b91c1c; }
+.new-tech [role=status] { color: #047857; font-weight: 600; }
+@media (max-width: 1020px) {
+  .provisioning aside :is(.account-brand, small) { display: none; }
+  .account-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .account-fields { grid-template-columns: minmax(0,1fr); }
+  .new-tech footer { flex-wrap: wrap; }
+  .new-tech footer span { width: 100%; }
+  .provisioning header > span:last-of-type { display: none; }
+  .provisioning .new-tech input { font-size: 16px; height: 40px; }
+}

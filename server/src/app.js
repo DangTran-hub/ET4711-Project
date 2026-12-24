@@ -4,6 +4,7 @@ const express = require('express')
 const cors = require('cors')
 const { ticketRoutes } = require('./features/tickets/ticketRoutes')
 const { handleError } = require('./apiError')
+const { accountRoutes } = require('./features/accounts/accountRoutes')
 const { workRoutes } = require('./features/reporting/workRoutes')
 
 function createApp(firebase) {
@@ -15,6 +16,7 @@ function createApp(firebase) {
       await registerDevice(firebase.db, req.actorUid, req.body?.fcmToken)
       res.sendStatus(204)
     })
+  app.use('/api/v1', accountRoutes(firebase))
   app.use('/api/v1', workRoutes(firebase))
   app.use('/api/v1/tickets', ticketRoutes(firebase))
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } }))

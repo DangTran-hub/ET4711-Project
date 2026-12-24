@@ -145,7 +145,9 @@ Body `{ "fcmToken": "..." }` → 204. Adds the token to `deviceTokens/{uid}` (no
 The displayed content (title/body) is in Vietnamese and short (device name, rejection reason). Tapping the notification opens the ticket details.
 
 ## Accounts
-There is no account-creation API. Accounts and the `role` custom claim are created with the script `server/scripts/create-user.js` (run by the developer).
+- POST /auth/register-dispatcher requires a single-use invitationCode instead of a bearer token. Creates an active DISPATCHER.
+- POST /technicians requires an active DISPATCHER token. Creates an active TECHNICIAN.
+- Both accept displayName (trimmed, 1–100 characters), email and password (8–128 characters). Reject extra fields including role. Return 201 with { uid } or 400 INVALID_BODY, 403 INVALID_INVITATION (expired, invalid or used), 409 EMAIL_IN_USE, or standard authentication errors.
 
 ## Extension E1
 The background job "SLA overdue alert": see docs/03. It is not an endpoint.

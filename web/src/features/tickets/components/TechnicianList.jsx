@@ -8,7 +8,7 @@ import { LOCATION_STALE_AFTER_S, STATUS_LABELS } from '../config'
 const FILTERS = { ALL: 'Tất cả', ONLINE: 'Trực tuyến', LOST: 'Mất tín hiệu', OFFLINE: 'Ngoại tuyến', FREE: 'Đang rảnh', BUSY: 'Đang làm việc' }
 const LOST_LABEL = 'Mất tín hiệu (> ' + formatDuration(LOCATION_STALE_AFTER_S) + ')'
 
-export default function TechnicianList({ openTicket }) {
+export default function TechnicianList({ openTicket, addTechnician }) {
   const { rows, now, error } = useRoster(null, true)
   const [filter, setFilter] = useState('ALL')
   const [search, setSearch] = useState('')
@@ -20,6 +20,7 @@ export default function TechnicianList({ openTicket }) {
         <h1>Kỹ thuật viên</h1>
         Giám sát vị trí, trạng thái ca trực và phân công công việc thời gian thực
       </div>
+      <button className="primary" onClick={addTechnician}>＋ Tạo tài khoản</button>
       {view && <small>⟳ &nbsp;Tự động cập nhật · {new Date(now).toLocaleTimeString('vi-VN')}</small>}
     </div>
     {error ? <p role="alert">Không tải được danh sách kỹ thuật viên.</p>

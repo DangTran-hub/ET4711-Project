@@ -16,7 +16,7 @@ The first milestone is a dispatcher assigning a ticket on the web and the right 
 
 **Current status (2026-12-24).** 20 of 35 tasks complete. The live Android and web test reached `OPEN → ASSIGNED → IN_PROGRESS → PENDING_REVIEW → APPROVED`. Cloud Firestore confirmed that the ticket and its report both reached `APPROVED`. Physical-device rework, push delivery, end-to-end offline recovery and deployment still need verification.
 
-**Scope.** Follow [AGENTS.md](AGENTS.md) and the [four scenarios and configuration](docs/01-overview.md). Exclude additional roles, account management UI, cancellation, reassignment, priority levels, structured measurements, payments, inventory, chat, route optimization, multiple companies or languages, iOS and SLA escalation. Fraud checks reduce risk and cannot prove physical presence.
+**Scope.** Follow [AGENTS.md](AGENTS.md) and the [four scenarios and configuration](docs/01-overview.md). Exclude additional roles, account management beyond the two registration flows, cancellation, reassignment, priority levels, structured measurements, payments, inventory, chat, route optimization, multiple companies or languages, iOS and SLA escalation. Fraud checks reduce risk and cannot prove physical presence.
 
 ## Implementation sequence
 
@@ -28,6 +28,7 @@ Checked items track implementation unless the task explicitly requires verificat
 
 - [ ] **Firebase** — Run the existing emulator suite against an isolated demo project. Check rules and indexes against [permissions](docs/05-permission.md) and the [data model](docs/02-data-model.md). Cover cross-technician isolation, inactive accounts, protected writes, location ownership and Storage restrictions.
 - [x] **Server** — Start Express with the public health endpoint, environment-specific Firebase Admin initialization, allowed web origins and the [API contract](docs/04-api-contract.md) error format. Verify Firebase ID tokens, role claims and active profiles before protected operations. (`e962302`)
+- [x] **Web and server** — Invite dispatchers and let active dispatchers create technicians.
 - [x] **Server** — Provide the account provisioning script. (`e297aac`)
 - [ ] **Server** — Seed one dispatcher and two technicians for access tests. Use fictional data and keep credentials out of source control and logs. **Partial.** Cloud Firestore has one active dispatcher profile and one active technician profile.
 - [x] **Web** — Add email/password sign-in and dispatcher access checks. (`e297aac`)

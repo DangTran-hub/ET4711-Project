@@ -1,12 +1,13 @@
 # 05. Authorization
 
 ## Sign-in and access
-- Both apps use Firebase Authentication with email and password. Initial sign-in requires a network connection. Accounts are provisioned through the server script, with no self-registration UI.
+- Both apps use Firebase Authentication with email and password. Initial sign-in requires a network connection. Dispatcher registration requires an invitation. Technicians cannot self-register.
 - Roles live in **Firebase custom claims** (`request.auth.token.role`: `TECHNICIAN` or `DISPATCHER`), assigned by the server when the account is created. Clients cannot declare their own.
 - Changing a role requires the user to sign in again / refresh the ID token.
 - `users/{uid}.role` is for display only and is NOT used for authorization.
 - `users/{uid}.isActive` is the source of truth for account activation. Every authenticated API endpoint and all Firestore and Storage rules require an existing user document with `isActive == true`.
-- Accounts are created with the script `server/scripts/create-user.js` (run with firebase-admin), outside the UI.
+- The developer may still use server/scripts/create-user.js. To invite a dispatcher, run `node server/scripts/invite-dispatcher.js --cloud` with GCLOUD_PROJECT set and Admin credentials configured. For demo-et4711 set both emulator hosts and omit --cloud. Share the printed code privately. Only the server accesses dispatcherInvitations/{SHA-256 of code} with schemaVersion 1 and createdAt. The code expires after DISPATCHER_INVITE_HOURS and is deleted atomically with profile creation.
+- Active dispatchers create technicians on the web, set or generate a password and share it privately. No automatic messaging or mandatory password change. Store no passwords in Firestore.
 - The web only lets `DISPATCHER` in; mobile only lets `TECHNICIAN` stay. This is only a UI-level block; the real enforcement is in the Rules and the API.
 
 ## Enforcement mechanisms

@@ -1,3 +1,4 @@
+import Brand from '../../accounts/Brand'
 import logo from '../../../assets/tramlink.svg'
 
 function openChat() {
@@ -18,13 +19,14 @@ const items = [
   ['Tài khoản', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 19q1-5 7-5t7 5'],
 ]
 
-export default function DispatcherLayout({ children, chatting, logout, browse, account, onAccount, technicians, onTechnicians, onDispatch, onBrowse, dispatching, onCreate, review, reviewing }) {
+export default function DispatcherLayout({ children, creatingTechnician, chatting, logout, browse, account, onAccount, technicians, onTechnicians, onDispatch, onBrowse, dispatching, onCreate, review, reviewing }) {
   const activeIndex = chatting ? 4 : account ? 8 : technicians ? 3 : reviewing ? 1 : dispatching ? 2 : 0
   return (
-    <div className={reviewing ? 'dispatcher workspace review-layout' : browse ? 'dispatcher workspace ticket-browser' : 'dispatcher'}>
+    <div className={creatingTechnician ? 'dispatcher workspace ticket-browser provisioning' : reviewing ? 'dispatcher workspace review-layout' : browse ? 'dispatcher workspace ticket-browser' : 'dispatcher'}>
       <header>
-        <strong><img src={logo} alt="TrạmLink" /></strong>
+        <strong>{creatingTechnician ? <Brand /> : <img src={logo} alt="TrạmLink" />}</strong>
         <span>{browse ? items[activeIndex][0] : createLabel}</span>
+        {creatingTechnician && <span>Tạo tài khoản mới</span>}
         <details>
           <summary className="dropdown">Trạm điều phối</summary>
           <button onClick={logout}>Đăng xuất</button>
@@ -39,6 +41,7 @@ export default function DispatcherLayout({ children, chatting, logout, browse, a
         </button>
       </header>
       <aside>
+        {creatingTechnician && <Brand />}
         <button className="primary create-ticket" onClick={onCreate} disabled={!onCreate}
           aria-current={!browse ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -58,6 +61,7 @@ export default function DispatcherLayout({ children, chatting, logout, browse, a
                 <path d={path} />
               </svg>
               {text}
+              {creatingTechnician && active && <small>Tạo tài khoản</small>}
             </Item>
           )
         })}

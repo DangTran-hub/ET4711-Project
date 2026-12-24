@@ -11,6 +11,7 @@ import './tickets.css'
 import './ticketViews.css'
 import '../audit/review.css'
 import './technicians.css'
+import CreateTechnician from '../accounts/CreateTechnician'
 import ChatPage from '../chat/ChatPage'
 import ProfilePage from '../profile/ProfilePage'
 
@@ -20,7 +21,7 @@ export default function TicketsPage({ profile, logout }) {
   const pending = tickets.data?.filter(ticket => ticket.status === 'PENDING_REVIEW')
     .sort((a, b) => b.updatedAt.toMillis() - a.updatedAt.toMillis())
   const { ticketId, openTicket, reviewing, reviewId, openReview, dispatching, openDispatch,
-    chatting, account, openAccount, technicians, openTechnicians, assign, editing, openCreate } = useTicketRoute(pending?.[0]?.id)
+    chatting, account, openAccount, creatingTechnician, addTechnician, technicians, openTechnicians, assign, editing, openCreate } = useTicketRoute(pending?.[0]?.id)
   const selected = pending?.find(ticket => ticket.id === ticketId) ?? pending?.[0]
   const review = { count: pending?.length, open: () => openReview(selected?.id),
     viewingOnlyPending: reviewing && pending?.length === 1 && selected.id === reviewId }
@@ -52,11 +53,12 @@ export default function TicketsPage({ profile, logout }) {
     }} />
   }
   return (
-    <DispatcherLayout logout={logout} onAccount={openAccount} onTechnicians={openTechnicians} browse account={account} technicians={technicians} review={review} dispatching={dispatching} onCreate={openCreate}
+    <DispatcherLayout logout={logout} onAccount={openAccount} onTechnicians={openTechnicians} browse creatingTechnician={creatingTechnician} account={account} technicians={technicians} review={review} dispatching={dispatching} onCreate={openCreate}
       onBrowse={() => { setFilter('ALL'); if (dispatching || technicians || account) openTicket(null) }}
       onDispatch={dispatching ? undefined : openDispatch}>
       {account ? <ProfilePage profile={profile} tickets={tickets} logout={logout} /> :
-        technicians ? <TechnicianList openTicket={openTicket} /> :
+        creatingTechnician ? <CreateTechnician back={openTechnicians} /> :
+        technicians ? <TechnicianList addTechnician={addTechnician} openTicket={openTicket} /> :
         <TicketList tickets={tickets} filter={filter} setFilter={setFilter} openTicket={openTicket} dispatching={dispatching} />}
     </DispatcherLayout>
   )

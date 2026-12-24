@@ -17,7 +17,8 @@ function currentRoute() {
     reviewing: !!review, reviewId: currentTicket(review?.[1]),
     chatting: path === '/tro-chuyen',
     account: /^\/tai-khoan\/?$/.test(path),
-    technicians: /^\/ky-thuat-vien\/?$/.test(path), dispatching: path === '/giao-viec', editing: path === '/tao-phieu' }
+    creatingTechnician: /^\/ky-thuat-vien\/tao-tai-khoan\/?$/.test(path),
+    technicians: /^\/ky-thuat-vien(?:\/tao-tai-khoan)?\/?$/.test(path), dispatching: path === '/giao-viec', editing: path === '/tao-phieu' }
 }
 
 function reviewPath(id) {
@@ -49,6 +50,7 @@ export default function useTicketRoute(firstPendingId) {
     ...route,
     openTicket: id => navigate(id ? '/phieu-su-co/' + encodeURIComponent(id) : '/', !!id && route.dispatching),
     openAccount: () => navigate('/tai-khoan'),
+    addTechnician: () => navigate('/ky-thuat-vien/tao-tai-khoan'),
     openTechnicians: () => navigate('/ky-thuat-vien'),
     openDispatch: () => navigate('/giao-viec'),
     openReview: id => navigate(reviewPath(id)),
