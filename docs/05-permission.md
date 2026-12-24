@@ -22,6 +22,9 @@
 | `tickets` read | Only `assignedTo == uid` | All |
 | `tickets` write | No (via API) | No (via API) |
 | `tickets/{id}/events` read | Of tickets assigned to them | All |
+| `users/{technicianUid}/conversations/{dispatcherUid}` | Read/list own inbox | Get and set own marker only |
+| Conversation messages | Read/create in own inbox | Read/create only under own dispatcher UID |
+| `tickets/{id}/messages` | Read assigned history only | Read history of assigned tickets only |
 | `tickets/{id}/events` write | No | No |
 | `reports` read | Only `technicianUid == uid` | All |
 | `reports` write | No (via API) | No (via API) |
@@ -30,6 +33,7 @@
 | `deviceTokens` | No | No (via API only) |
 
 Notes:
+- Private messages require the caller's active account, role claim and matching path UID. The dispatcher targets an active technician profile. The profile role validates the recipient only. A technician can reply only to an established thread with an active dispatcher. Sender UID, role, server timestamp and exact schema are enforced. Messages cannot be edited or deleted.
 - An `APPROVED` ticket cannot be edited by anyone: every change goes through the API, and the API rejects it.
 
 ## Storage

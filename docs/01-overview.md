@@ -49,12 +49,24 @@ and the ticket becomes `PENDING_REVIEW`.
 3. Fail (blurry photo, wrong location, fault not fixed): click Reject and enter a reason. Status becomes `REJECTED`, and FCM is sent to
    the technician to retake/fix. When the technician resubmits, the ticket returns to `PENDING_REVIEW`.
 
+## Private technician chat
+
+Each dispatcher and technician share a separate ongoing text conversation, including before assignment and after approval. The dispatcher starts the conversation. Existing ticket messages stay in a separate read-only archive with their original audience. No attachments, push notifications or changes to ticket state.
+
+### Cloud chat
+
+Standard development (`npm --prefix web run dev`) and production builds use the same Firebase Auth and default Firestore database as tickets. Sign in as an active dispatcher, open **Trò chuyện** at `/tro-chuyen` and select a technician. Only visible conversation rows subscribe to previews. The open conversation listens to the latest CHAT_WINDOW messages. Cloud reads and writes count toward project usage.
+
+### Local demo
+
+From the repo root start `firebase emulators:start --project demo-et4711 --only "auth,firestore"`. In a second terminal run `npm --prefix web run dev:chat` and open `/tro-chuyen` on the printed URL. Sign in with `dispatcher@demo.test` and `demo1234`. The first ticket (108) belongs to `tech0@demo.test` with the same local password. Use the technician account only from a technician client. This dev mode seeds local fixtures, disables the API proxy and uses only loopback Auth and Firestore. Restarting emulators without an export clears the history.
+
 ## Out of scope (NOT doing)
 - A manager role or any third role
 - Cancelling tickets, reassigning tickets to someone else, ticket priority levels
 - Structured technical measurements (text notes only)
 - Account management UI (accounts are created by script, see docs/05)
-- Payments, inventory, multi-language, multi-company, chat, route optimization
+- Payments, inventory, multi-language, multi-company, route optimization
 - iOS app (only Android is officially supported)
 - Absolute fraud prevention. Only risk reduction and flagging
 - The "SLA escalation" extension in docs/03 is done only AFTER the 4 scenarios run stably
@@ -73,6 +85,8 @@ and the ticket becomes `PENDING_REVIEW`.
 ## Configuration (single source of truth)
 | Name | Value | Meaning |
 |---|---|---|
+| `CHAT_TEXT_MAX` | 1000 | Maximum message length |
+| `CHAT_WINDOW` | 50 | Most recent messages per open thread |
 | `GEOFENCE_RADIUS_M` | 100 | Allowed radius for check-in |
 | `GPS_MAX_ACCURACY_M` | 50 | If GPS accuracy is worse than this, lock the button / reject check-in |
 | `GEOFENCE_WATCH_INTERVAL_MS` | 3000 | GPS update interval on the ticket details screen |

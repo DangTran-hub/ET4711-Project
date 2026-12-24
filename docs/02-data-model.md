@@ -9,6 +9,12 @@
 - Every document has `schemaVersion: 1`.
 - "Server-only" = only the server (firebase-admin) may write; clients are blocked by Security Rules.
 
+## Private chat at `users/{technicianUid}/conversations/{dispatcherUid}`
+
+The dispatcher writes a marker containing only `schemaVersion: 1` and a new `messages/{messageId}` child in one batch. Rewriting the identical marker keeps the thread discoverable. Android lists its own conversations subcollection to discover dispatcher UIDs and replies by adding a message under that same path. One path per pair, independent of tickets.
+
+Each immutable message uses a Firestore auto-ID and contains only `senderUid` (authenticated UID), `senderRole` (role claim), `text` (trimmed nonblank string up to CHAT_TEXT_MAX), `createdAt` (server timestamp) and `schemaVersion` (1). Listen by createdAt descending, limit CHAT_WINDOW, reverse for display. A committed write confirms storage only. Older ticket messages remain at `tickets/{ticketId}/messages/{messageId}` as shared read-only history.
+
 ## Collection `users`  (id = Firebase Auth uid)
 | Field | Type | Written by | Meaning |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 const { readFileSync } = require('node:fs');
 const { after, before, test } = require('node:test');
 const { assertFails, assertSucceeds, initializeTestEnvironment } = require('@firebase/rules-unit-testing');
-const { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, serverTimestamp, Timestamp, where } = require('firebase/firestore');
+const { collection, deleteDoc, doc, getDoc, getDocs, writeBatch, limit, orderBy, query, setDoc, serverTimestamp, Timestamp, where } = require('firebase/firestore');
 const { deleteObject, getMetadata, ref, uploadBytes } = require('firebase/storage');
 
 const projectId = 'demo-et4711';
@@ -60,6 +60,55 @@ before(async () => {
 });
 
 after(async () => { await env?.cleanup(); });
+
+test('private conversations are isolated by both UIDs and legacy ticket messages are read-only', async () => {
+  const dispatch = actor('d', 'DISPATCHER').firestore();
+  const tech = actor('b').firestore();
+  const inbox = 'users/b/conversations';
+  const thread = inbox + '/d';
+  const path = thread + '/messages';
+  const message = { senderUid: 'd', senderRole: 'DISPATCHER', text: 'Đã nhận', createdAt: serverTimestamp(), schemaVersion: 1 };
+  const sent = doc(dispatch, path, 'sent');
+  const marker = { schemaVersion: 1 };
+  await assertFails(setDoc(doc(tech, thread), marker));
+  await assertFails(setDoc(sent, message));
+  const batch = writeBatch(dispatch);
+  batch.set(doc(dispatch, thread), marker);
+  batch.set(sent, message);
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(setDoc(doc(dispatch, thread), marker));
+  await assertFails(setDoc(doc(dispatch, thread), { ...marker, extra: true }));
+  await assertSucceeds(getDocs(collection(tech, inbox)));
+  await assertFails(getDocs(collection(dispatch, inbox)));
+  await assertFails(setDoc(doc(dispatch, 'users/inactive/conversations/d'), marker));
+  await assertFails(setDoc(doc(dispatch, 'users/a/conversations/d'), marker));
+  await assertFails(setDoc(doc(dispatch, 'tickets/ticket-b/messages/new'), message));
+  await assertSucceeds(getDocs(collection(tech, 'tickets/ticket-b/messages')));
+  const other = actor('a', 'DISPATCHER').firestore();
+  await assertFails(getDoc(doc(other, thread)));
+  await assertFails(getDocs(collection(other, path)));
+  await assertFails(setDoc(doc(other, path, 'spy'), { ...message, senderUid: 'a' }));
+  await assertSucceeds(setDoc(doc(other, inbox + '/a'), marker));
+  await assertSucceeds(getDocs(collection(other, inbox + '/a/messages')));
+  const history = await assertSucceeds(getDocs(query(collection(tech, path), orderBy('createdAt', 'desc'), limit(50))));
+  require('node:assert/strict').equal(history.docs[0].data().text, message.text);
+  await assertSucceeds(setDoc(doc(tech, path, 'reply'), { ...message, senderRole: 'TECHNICIAN', senderUid: 'b' }));
+  await assertSucceeds(getDoc(doc(dispatch, path, 'reply')));
+  for (const context of [actor('a'), actor('inactive', 'DISPATCHER'), env.unauthenticatedContext()]) {
+    const db = context.firestore();
+    await assertFails(getDocs(collection(db, path)));
+    await assertFails(setDoc(doc(collection(db, path)), message));
+  }
+  await assertFails(setDoc(sent, message));
+  await assertFails(deleteDoc(sent));
+  for (const patch of [{ senderUid: 'b' }, { senderRole: 'TECHNICIAN' }, { text: ' ' }, { text: 'x'.repeat(1001) },
+    { createdAt: Timestamp.fromMillis(0) }, { extra: true }, { schemaVersion: 2 }]) {
+    await assertFails(setDoc(doc(collection(dispatch, path)), { ...message, ...patch }));
+  }
+  await assertSucceeds(getDocs(collection(dispatch, 'tickets/APPROVED/messages')));
+  await assertFails(setDoc(doc(dispatch, 'tickets/APPROVED/messages/m'), message));
+  await assertFails(setDoc(doc(dispatch, 'tickets/missing/messages/m'), message));
+});
 
 test('unauthenticated, inactive, missing-profile and unknown-role users cannot access data', async () => {
   const contexts = [env.unauthenticatedContext(), actor('inactive'), actor('missing'), actor('a', 'UNKNOWN')];

@@ -36,12 +36,59 @@ service cloud.firestore {
         && data.schemaVersion == 1;
     }
 
+    // Immutable private messages authenticate the sender against the path and claims (docs/02, docs/05).
+    function validMessage(data) {
+      return data.keys().hasOnly(['senderUid', 'senderRole', 'text', 'createdAt', 'schemaVersion'])
+        && data.senderUid == request.auth.uid && data.senderRole == request.auth.token.role
+        && data.createdAt == request.time && data.schemaVersion == 1
+        && data.text is string && data.text.size() <= 1000
+        && data.text.matches('(?s)\\S(.*\\S)?');
+    }
+
     match /users/{uid} {
       allow read: if canReadForTechnician(uid);
     }
 
+    match /users/{tech}/conversations/{dispatcher} {
+      function owner() {
+        return hasActiveRole('DISPATCHER') && request.auth.uid == dispatcher;
+      }
+      function recipient() {
+        return hasActiveRole('TECHNICIAN') && request.auth.uid == tech;
+      }
+      function activeTarget(uid, role) {
+        let profile = get(/databases/$(database)/documents/users/$(uid)).data;
+        return profile.isActive == true && profile.role == role;
+      }
+
+      allow get: if owner() || recipient();
+      allow list: if recipient();
+      allow create, update: if owner() && tech != dispatcher && activeTarget(tech, 'TECHNICIAN')
+        && request.resource.data.keys().hasOnly(['schemaVersion'])
+        && request.resource.data.schemaVersion == 1;
+
+      match /messages/{messageId} {
+        allow read: if owner() || recipient();
+        allow create: if tech != dispatcher && (owner() || recipient())
+          && validMessage(request.resource.data)
+          && existsAfter(/databases/$(database)/documents/users/$(tech)/conversations/$(dispatcher))
+          && (owner() ? activeTarget(tech, 'TECHNICIAN') : activeTarget(dispatcher, 'DISPATCHER'));
+      }
+    }
+
     match /tickets/{ticketId} {
       allow read: if canReadForTechnician(resource.data.assignedTo);
+
+      match /messages/{messageId} {
+        function ticket() {
+          return get(/databases/$(database)/documents/tickets/$(ticketId)).data;
+        }
+        function participant() {
+          return ticket().assignedTo is string && ticket().assignedTo.size() > 0
+            && canReadForTechnician(ticket().assignedTo);
+        }
+        allow read: if participant();
+      }
 
       match /events/{eventId} {
         allow read: if hasActiveRole('DISPATCHER')
