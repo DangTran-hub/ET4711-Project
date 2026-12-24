@@ -1,11 +1,10 @@
 .ticket-browser main {
-  padding: 0 clamp(1rem, 1.65vw, 2rem) 1.25rem;
+  padding: 0 var(--gutter) 1.25rem;
   overflow-wrap: anywhere;
   background: #f7f9fc;
 }
-.ticket-browser h1 {
-  padding: 1rem 0;
-  min-height: 4.5rem;
+.workspace main > h1 {
+  padding: 1.25rem 0;
   border: none;
   gap: .875rem;
 }

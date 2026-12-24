@@ -1,3 +1,4 @@
+import { formatTicketCode } from '../../utils/formatTicketCode'
 import { useState } from 'react'
 import { useSubscription } from '../tickets/hooks/useTickets'
 import { watchTechnician } from '../tickets/services/ticketReadService'
@@ -31,8 +32,8 @@ function Review({ ticket, pending, openReview }) {
       </div>
       {pending.some(t => t.id !== ticket.id) &&
         <select aria-label="Phiếu chờ duyệt" value={ticket.id} onChange={e => openReview(e.target.value)}>
-          {!pending.some(t => t.id === ticket.id) && <option value={ticket.id}>#{ticket.id}</option>}
-          {pending.map(t => <option key={t.id} value={t.id}>#{t.id} · {t.deviceName}</option>)}
+          {!pending.some(t => t.id === ticket.id) && <option value={ticket.id}>{formatTicketCode(ticket.id)}</option>}
+          {pending.map(t => <option key={t.id} value={t.id}>{formatTicketCode(t.id)} · {t.deviceName}</option>)}
         </select>}
       {attempts.error ? <span role="alert">Không tải được lịch sử.</span> : attempts.data &&
         <select aria-label="Lần gửi" value={id} onChange={e => setId(e.target.value)}>

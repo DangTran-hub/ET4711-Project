@@ -1,5 +1,6 @@
 import logo from '../../../assets/tramlink.svg'
 
+const createLabel = 'Tạo phiếu sự cố mới'
 const items = [
   ['Danh sách sự cố', 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11'],
   ['Nghiệm thu', 'M8 4H4v18h16V4h-4M8 2h8v4H8ZM8 13l3 3 5-5'],
@@ -12,11 +13,12 @@ const items = [
 ]
 
 export default function DispatcherLayout({ children, logout, browse, account, onAccount, technicians, onTechnicians, onDispatch, onBrowse, dispatching, onCreate, review, reviewing }) {
+  const activeIndex = account ? 7 : technicians ? 3 : reviewing ? 1 : dispatching ? 2 : 0
   return (
-    <div className={technicians ? 'dispatcher ticket-browser technician-browser' : reviewing ? 'dispatcher review-layout' : browse ? 'dispatcher ticket-browser' : 'dispatcher'}>
+    <div className={reviewing ? 'dispatcher workspace review-layout' : browse ? 'dispatcher workspace ticket-browser' : 'dispatcher'}>
       <header>
         <strong><img src={logo} alt="TrạmLink" /></strong>
-        <span>Điều phối và nghiệm thu bảo trì</span>
+        <span>{browse ? items[activeIndex][0] : createLabel}</span>
         <details>
           <summary className="dropdown">Trạm điều phối</summary>
           <button onClick={logout}>Đăng xuất</button>
@@ -36,12 +38,12 @@ export default function DispatcherLayout({ children, logout, browse, account, on
           <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          Tạo phiếu sự cố mới
+          {createLabel}
         </button>
         {items.map(([text, path], index) => {
           const action = [onBrowse, review.open, onDispatch, onTechnicians, null, null, null, onAccount][index]
           const Item = action ? 'button' : 'div'
-          const active = browse && index === (account ? 7 : technicians ? 3 : reviewing ? 1 : dispatching ? 2 : 0)
+          const active = browse && index === activeIndex
           return (
             <Item key={text} onClick={action}
               aria-current={active ? 'page' : undefined}>
@@ -54,7 +56,7 @@ export default function DispatcherLayout({ children, logout, browse, account, on
           )
         })}
       </aside>
-      <main>{children}</main>
+      <main key={activeIndex}>{children}</main>
     </div>
   )
 }

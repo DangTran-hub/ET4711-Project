@@ -1,3 +1,5 @@
+import { formatDuration, formatTimeAgo } from '../../../utils/formatTimeAgo'
+import { formatTicketCode } from '../../../utils/formatTicketCode'
 import { useEffect, useRef, useState } from 'react'
 import useRoster from '../hooks/useRoster'
 import useSla from '../hooks/useSla'
@@ -9,7 +11,7 @@ function TicketSummary({ id, ticket }) {
   const sla = useSla(ticket)
   return (
     <div className="assign-summary">
-      <div><b>#{id}</b> Tạo lúc {ticket.createdAt.toDate().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+      <div><b>{formatTicketCode(id)}</b> Tạo lúc {ticket.createdAt.toDate().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
         <span>Chưa giao</span>
       </div>
       <dl>
@@ -25,7 +27,6 @@ function TicketSummary({ id, ticket }) {
 function TechnicianRow({ person, now, selected, select, busy }) {
   const { name, accuracy, updatedAt } = person
   const stale = signalLost(updatedAt, now)
-  const seconds = updatedAt && Math.max(0, Math.floor((now - updatedAt.toMillis()) / 1000))
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('')
   return (
     <label className="assign-row">
@@ -33,12 +34,12 @@ function TechnicianRow({ person, now, selected, select, busy }) {
         aria-label={name} onChange={() => select(person.id)} />
       <span><i>{initials}</i>{name}</span>
       <span className={stale ? 'lost' : 'online'}>
-        {stale ? '⚠ Mất tín hiệu >' + LOCATION_STALE_AFTER_S + 's' : 'Trực tuyến'}
+        {stale ? '⚠ Mất tín hiệu > ' + formatDuration(LOCATION_STALE_AFTER_S) : 'Trực tuyến'}
       </span>
       <b>{person.distance}</b>
       <span>{person.jobs} phiếu</span>
       <span>{!updatedAt ? 'Chưa cập nhật' : <>
-        {stale ? 'Cập nhật ' : accuracy != null && '±' + Math.round(accuracy) + ' m · '}{seconds} giây trước
+        {stale ? 'Cập nhật ' : accuracy != null && '±' + Math.round(accuracy) + ' m · '}{formatTimeAgo(updatedAt.toMillis(), now)}
       </>}</span>
     </label>
   )

@@ -1,3 +1,4 @@
+import { formatTicketCode } from '../../../utils/formatTicketCode'
 import { useTicketDetail } from '../hooks/useTickets'
 import TicketStatus from './TicketStatus'
 import TicketInfo from './TicketInfo'
@@ -24,7 +25,7 @@ export default function TicketDetail({ id, logout, assign, onAccount, onTechnici
             <path d="M22 12H2m9-9-9 9 9 9" />
           </svg>
         </button>
-        <span>Chi tiết phiếu #{id}</span>
+        <span>Chi tiết phiếu {formatTicketCode(id)}</span>
         {ticket && <TicketStatus status={ticket.status} />}
         {available && <>
           <button className="archive-ticket" disabled={busy} onClick={archive.confirm}>Lưu trữ</button>

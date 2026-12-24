@@ -1,3 +1,4 @@
+import { formatTicketCode } from '../../../utils/formatTicketCode'
 import { GEOFENCE_RADIUS_M } from '../../tickets/config'
 import { distanceMeters } from '../../tickets/dispatch'
 
@@ -26,7 +27,7 @@ export default function ReviewEvidence({ ticket, report, name, images, retry }) 
   const signature = report.onsiteSignature
   return <>
     <section className="review-summary">
-      <b>#{ticket.id}</b>
+      <b>{formatTicketCode(ticket.id)}</b>
       <div><small>Thiết bị</small>{ticket.deviceName}</div>
       <div><small>Trạm / Mã trạm</small>{ticket.siteName || coordinates(ticket.location)}</div>
       <div><small>Thời hạn SLA</small>{ticket.slaMinutes} phút {minutes >= 0 && '(Hoàn thành trong ' + minutes + ' phút)'}</div>

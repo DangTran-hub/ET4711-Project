@@ -7,15 +7,24 @@
   --shadow: 0 5px 18px -6px #142f601a, 0 1px 3px #17294c08;
   --muted: #56657c;
   --accent: #285fe5;
+  --gutter: clamp(1rem, 1.65vw, 2rem);
+  --header-height: 3.0625rem;
   --small: .8125rem;
   display: grid;
-  grid-template: 3.0625rem 1fr / 14.25rem minmax(0, 1fr);
+  grid-template: var(--header-height) 1fr / 14.25rem minmax(0, 1fr);
   min-height: 100dvh;
   background: #f7f9fc;
   color: #0f172a;
   font: 400 .875rem/1.4 'Inter Variable', sans-serif;
   letter-spacing: -.01em;
 }
+
+.workspace {
+  height: 100dvh;
+  grid-template-rows: var(--header-height) minmax(0, 1fr);
+}
+.workspace aside, .workspace main { overflow: auto; }
+.workspace main > * { flex-shrink: 0; }
 
 .dispatcher :is(button, input, textarea, select) {
   font: inherit;
@@ -99,7 +108,7 @@
   font-weight: 600;
   border-radius: .5rem;
 }
-.dispatcher aside button:not(.primary)[aria-current] svg { color: #0ccfee; }
+.dispatcher aside :not(.primary)[aria-current] svg { color: #0ccfee; }
 .dispatcher aside button:focus-visible { outline-color: #0ccfee; }
 .dispatcher main, .ticket-form { display: flex; flex-direction: column; background: white; }
 .dispatcher main > p { padding: 0 1.45em; }
@@ -210,20 +219,27 @@
 @media (max-width: 1020px) {
   .dispatcher { grid-template-columns: minmax(0, 1fr); }
   .dispatcher aside { display: none; }
-  .ticket-browser aside { display: block; grid-row: 2; padding: .75rem 1rem; border: 0; }
-  .ticket-browser aside > :not(.create-ticket) { display: none; }
-  .ticket-browser aside .create-ticket { width: auto; padding: 0 1rem; margin: 0; }
-  .dispatcher.ticket-browser { grid-template-rows: 3.0625rem auto 1fr; }
+  .workspace { grid-template-rows: var(--header-height) auto minmax(0, 1fr); }
+  .workspace aside { display: flex; gap: .375rem; padding: .625rem; }
+  .workspace aside :is(button, div, .create-ticket) { flex: none; width: auto; margin: 0; font-weight: 600; }
+  .workspace aside div:not([aria-current]) { display: none; }
   .ticket-editor { grid-template-columns: 1fr max(410px, 45%); }
 }
 
 @media (max-width: 740px) {
   .dispatcher header { padding: 0 1rem; }
   .dispatcher h1 { font-size: 1.125rem; }
-  .dispatcher header span, .ticket-form h2 { display: none; }
+  .workspace aside :is(button, div) svg, .ticket-form h2 { display: none; }
   .ticket-editor { grid-template-columns: 100%; grid-template-rows: 32dvh auto; }
   .ticket-form fieldset { padding: 1em; }
   .ticket-row { grid-template-columns: 36% 64%; }
   .ticket-form .gps { font-size: .9em; padding: 0 .35em; gap: .2em; }
   .ticket-form footer button { width: 35%; }
+}
+
+@media (max-width: 520px) {
+  .dispatcher { --header-height: 4.75rem; }
+  .dispatcher header { flex-wrap: wrap; align-content: center; row-gap: .25rem; }
+  .dispatcher header span { order: 1; width: 100%; }
+  .dispatcher header span::before { content: none; }
 }

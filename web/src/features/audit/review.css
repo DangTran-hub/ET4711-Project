@@ -17,38 +17,21 @@
   font-size: 11px;
 }
 
-.dispatcher.review-layout {
-  grid-template-rows: 55px minmax(0, 1fr);
-  height: 100dvh;
-  color: #101827;
-  background: #f8fafc;
-  font-size: 15px;
-}
-.review-layout header { padding: 0 21px; color: inherit; letter-spacing: -.023em; }
-.review-layout header strong { font-size: 19px; gap: 9px; }
-.review-layout .review-bell { margin-left: 15px; }
-.review-layout aside { overflow: auto; }
 .review-layout main {
-  --gutter: clamp(16px, 1.74vw, 32px);
   background: transparent;
-  overflow: auto;
-  scrollbar-width: thin;
   padding: 0 var(--gutter);
   gap: 14px;
-  font-size: 12px;
   overflow-wrap: anywhere;
 }
-.review-layout main > * { flex-shrink: 0; }
-.review-layout :is(h1, h2) { min-height: 0; border: none; padding: 0; color: #091427; }
-.review-layout h1 { font-size: 19px; margin-bottom: 1px; }
+.review-heading h1, .review-layout h2 { min-height: 0; border: none; padding: 0; color: #0f172a; }
+.review-heading h1 { margin-bottom: 4px; }
 .review-layout h2 { font-size: 14px; font-weight: 580; margin-bottom: 7px; }
 .review-heading {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-top: 15px;
+  padding-top: 1.25rem;
   color: #485363;
-  font-size: 12.5px;
 }
 .review-heading > div { margin-right: auto; }
 .review-heading select { border: var(--line); padding: 5px; border-radius: 6px; max-width: 25%; }
@@ -163,15 +146,7 @@
 .review-layout dialog::backdrop { background: #0b193d66; }
 .review-layout textarea { display: block; width: 100%; border: var(--line); margin: 10px 0; padding: 8px; }
 .review-layout dialog button { margin-right: 8px; }
-@media (max-width: 1020px) {
-  .dispatcher.review-layout { grid-template: 55px auto minmax(0, 1fr) / minmax(0, 1fr); }
-  .review-layout aside { display: flex; align-items: center; padding: 4px; border-bottom: var(--line); }
-  .review-layout aside :is(button, div) { flex: none; width: auto; margin: 0; font-size: 13px; }
-  .review-layout aside .create-ticket { margin: 0; }
-}
 @media (max-width: 740px) {
-  .review-layout header { padding: 0 10px; font-size: 12px; }
-  .review-layout aside button svg { display: none; }
   .review-heading { flex-wrap: wrap; }
   .review-heading select { max-width: 55%; }
   .review-images, .review-panels, .review-fields { grid-template-columns: 1fr; }

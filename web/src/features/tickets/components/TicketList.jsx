@@ -1,3 +1,4 @@
+import { formatTicketCode } from '../../../utils/formatTicketCode'
 import { STATUS_LABELS } from '../config'
 import TicketStatus from './TicketStatus'
 import { matchesQueue } from '../dispatch'
@@ -20,7 +21,7 @@ export default function TicketList({ tickets: { data, error }, filter, setFilter
         : <div className="ticket-list">
           {tickets.map(ticket => (
             <button key={ticket.id} onClick={() => openTicket(ticket.id)}>
-              <span>#{ticket.id}</span>
+              <span>{formatTicketCode(ticket.id)}</span>
               <b>{ticket.deviceName}</b>
               {ticket.siteName}
               <div>

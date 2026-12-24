@@ -1,10 +1,12 @@
+import { formatDuration, formatTimeAgo } from '../../../utils/formatTimeAgo'
+import { formatTicketCode } from '../../../utils/formatTicketCode'
 import { useState } from 'react'
 import useRoster from '../hooks/useRoster'
 import { technicianView } from '../technicians'
 import { LOCATION_STALE_AFTER_S, STATUS_LABELS } from '../config'
 
 const FILTERS = { ALL: 'Tất cả', ONLINE: 'Trực tuyến', LOST: 'Mất tín hiệu', OFFLINE: 'Ngoại tuyến', FREE: 'Đang rảnh', BUSY: 'Đang làm việc' }
-const LOST_LABEL = 'Mất tín hiệu (>' + LOCATION_STALE_AFTER_S + 's)'
+const LOST_LABEL = 'Mất tín hiệu (> ' + formatDuration(LOCATION_STALE_AFTER_S) + ')'
 
 export default function TechnicianList({ openTicket }) {
   const { rows, now, error } = useRoster(null, true)
@@ -68,7 +70,6 @@ function Summary({ counts }) {
 function TechnicianRow({ row, number, now, openTicket }) {
   const { name, location, lost, offline, updatedAt, accuracy, tickets } = row
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('')
-  const seconds = updatedAt && Math.max(0, Math.floor((now - updatedAt.toMillis()) / 1000))
   return <tr>
     <td>{number}</td>
     <td><div className="tech-name">
@@ -80,9 +81,9 @@ function TechnicianRow({ row, number, now, openTicket }) {
       : <span className={lost ? 'tech-lost' : 'tech-online'}>{lost ? '⚠ ' + LOST_LABEL : '● Trực tuyến'}</span>}</td>
     <td>{tickets.length ? tickets.map(ticket =>
       <button key={ticket.id} onClick={() => openTicket(ticket.id)} title={ticket.deviceName}>
-        {STATUS_LABELS[ticket.status]} #{ticket.id}{ticket.siteName && ' (' + ticket.siteName + ')'}
+        {STATUS_LABELS[ticket.status]} {formatTicketCode(ticket.id)}{ticket.siteName && ' (' + ticket.siteName + ')'}
       </button>) : offline ? '—' : lost ? <>—<small>Đang chờ việc (Không có phiếu)</small></> : <span>Sẵn sàng (Đang đợi việc)</span>}</td>
-    <td>{seconds == null ? 'Chưa cập nhật' : seconds + ' giây trước'}
+    <td>{updatedAt ? formatTimeAgo(updatedAt.toMillis(), now) : 'Chưa cập nhật'}
       <small>{lost ? '(Mất kết nối)' : location && accuracy != null && '(±' + Math.round(accuracy) + ' m)'}</small>
     </td>
     <td>{location ? <a href={`https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lng}#map=17/${location.lat}/${location.lng}`}
