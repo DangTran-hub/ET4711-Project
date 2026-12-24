@@ -17,11 +17,15 @@ export async function login(email: string, password: string) {
     if (claims.role !== 'TECHNICIAN') {
       throw new LoginError('Chỉ kỹ thuật viên mới có thể đăng nhập.');
     }
-    const profile = await getDoc(doc(db, 'users', user.uid));
-    if (profile.data()?.isActive !== true) {
+    const profile = (await getDoc(doc(db, 'users', user.uid))).data();
+    if (profile?.isActive !== true) {
       throw new LoginError('Tài khoản chưa được kích hoạt.');
     }
-    return user.uid;
+    return {
+      uid: user.uid,
+      displayName: typeof profile.displayName === 'string' ? profile.displayName.trim() : '',
+      email: typeof profile.email === 'string' ? profile.email : email,
+    };
   } catch (error) {
     if (auth.currentUser) await signOut(auth);
     if (error instanceof FirebaseError) {

@@ -5,7 +5,7 @@ export function useLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [uid, setUid] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Awaited<ReturnType<typeof login>> | null>(null);
   const [error, setError] = useState('');
 
   async function submit() {
@@ -17,7 +17,7 @@ export function useLogin() {
     setBusy(true);
     setError('');
     try {
-      setUid(await login(email.trim(), password));
+      setProfile(await login(email.trim(), password));
       setPassword('');
     } catch (cause) {
       setError(cause instanceof LoginError
@@ -29,8 +29,8 @@ export function useLogin() {
 
   async function signOut() {
     await logout();
-    setUid(null);
+    setProfile(null);
   }
 
-  return { email, setEmail, password, setPassword, busy, uid, signOut, error, submit };
+  return { email, setEmail, password, setPassword, busy, profile, signOut, error, submit };
 }

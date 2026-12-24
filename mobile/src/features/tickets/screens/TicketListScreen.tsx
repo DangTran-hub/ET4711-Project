@@ -5,6 +5,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
 import { QueueScreen } from './QueueScreen';
+import { ProfileScreen } from '@/features/profile';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator, Alert, BackHandler, FlatList, Linking, Pressable, ScrollView,
@@ -19,32 +20,52 @@ import { statuses, type Status } from '../jobs';
 const { blue, mint: green, muted: gray } = colors;
 const filters = [undefined, ...Object.keys(statuses) as Status[]];
 
-export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () => Promise<void> }) {
+type Props = { uid: string; displayName: string; email: string; signOut: () => Promise<void> };
+
+export function TicketListScreen({ uid, displayName, email, signOut }: Props) {
   const model = useMyTickets(uid);
   const { queue, online, duty, fix, jobs, error, gpsError, approval } = model;
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const showingQueue = tab === 'queue';
+  const showingProfile = tab === 'profile';
+  const showingJobs = !showingQueue && !showingProfile;
   useFocusEffect(useCallback(() => {
-    if (!showingQueue) return;
+    if (showingJobs) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       router.setParams({ tab: 'jobs' });
       return true;
     });
     return () => back.remove();
-  }, [showingQueue]));
+  }, [showingJobs]));
   const accuracy = fix?.accuracy;
   const gps = accuracy == null ? 'Đang tìm GPS'
     : `GPS ${accuracy <= GPS_MAX_ACCURACY_M ? 'Đạt' : 'Yếu'} (±${Math.round(accuracy)} m)`;
-  const account = () => model.queueError || model.queueLoading
+  const confirmLogout = () => model.queueError || model.queueLoading
     ? Alert.alert('Chưa thể đăng xuất', 'Vui lòng kiểm tra hàng đợi trước khi đăng xuất.')
     : queue.length ? Alert.alert('Còn công việc chưa đồng bộ', 'Vui lòng đồng bộ trước khi đăng xuất.')
     : Alert.alert('Tài khoản', duty ? 'Đăng xuất sẽ không kết thúc ca trực.' : undefined, [
-    { text: 'Đóng' }, { text: 'Đăng xuất', onPress: signOut },
+    { text: 'Đóng' }, { text: 'Đăng xuất', onPress: async () => {
+      try {
+        await signOut();
+        router.setParams({ tab: 'jobs' });
+      } catch {
+        Alert.alert('Không thể đăng xuất', 'Vui lòng thử lại.');
+      }
+    } },
   ]);
 
   return (
     <SafeAreaView style={s.page}>
       <StatusBar style="dark" />
+      {showingProfile ? (
+        <ProfileScreen displayName={displayName} email={email} duty={duty}
+          gps={gps} gpsError={gpsError} online={online}
+          summary={model.summary}
+          error={error} retry={model.retry}
+          queueCount={queue.length} queueLoading={model.queueLoading} queueError={model.queueError}
+          openQueue={() => router.setParams({ tab: 'queue' })}
+          openJobs={() => router.setParams({ tab: 'jobs' })} onLogout={confirmLogout} />
+      ) : <>
       <View style={s.header}>
         <Image source={require('../../../../assets/mark.png')} style={s.logo} accessibilityLabel="TrạmLink" />
         <Text accessibilityRole="header" style={s.heading}>{showingQueue ? 'Hàng đợi' : 'Công việc của tôi'}</Text>
@@ -118,13 +139,14 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
           )} />
         </>}
       </View>
+      </>}
       <View style={s.nav}>
-        <Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: !showingQueue }}
-          onPress={() => showingQueue ? router.setParams({ tab: 'jobs' }) : model.setFilter(undefined)}>
-          <View style={!showingQueue && s.highlight}>
-            <MaterialCommunityIcons name="clipboard-list" color={showingQueue ? gray : blue} size={22} />
+        <Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: showingJobs }}
+          onPress={() => showingJobs ? model.setFilter(undefined) : router.setParams({ tab: 'jobs' })}>
+          <View style={showingJobs && s.highlight}>
+            <MaterialCommunityIcons name={showingJobs ? 'clipboard-list' : 'clipboard-list-outline'} color={showingJobs ? blue : gray} size={22} />
           </View>
-          <Text style={showingQueue ? s.muted : s.selected}>Công việc</Text>
+          <Text style={showingJobs ? s.selected : s.muted}>Công việc</Text>
         </Pressable>
         <Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: showingQueue }}
           onPress={() => router.setParams({ tab: 'queue' })}>
@@ -134,10 +156,16 @@ export function TicketListScreen({ uid, signOut }: { uid: string; signOut: () =>
               {queue.length > 0 && <Text style={s.count}>{queue.length}</Text>}
             </View>
           </View>
-          <Text style={showingQueue ? s.selected : s.muted}>Hàng đợi</Text>
+          <Text style={showingQueue ? s.selected : s.muted}>
+            Hàng đợi{queue.length > 0 ? ` (${queue.length})` : ''}
+          </Text>
         </Pressable>
-        <Pressable style={s.tab} onPress={account}>
-          <Feather name="user" size={22} color={gray} /><Text style={s.muted}>Tài khoản</Text>
+        <Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: showingProfile }}
+          onPress={() => router.setParams({ tab: 'profile' })}>
+          <View style={showingProfile && s.highlight}>
+            <MaterialCommunityIcons name={showingProfile ? 'account' : 'account-outline'} size={24} color={showingProfile ? blue : gray} />
+          </View>
+          <Text style={showingProfile ? s.selected : s.muted}>Tài khoản</Text>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -174,6 +202,6 @@ const s = StyleSheet.create({
     backgroundColor: '#e8494e', color: 'white', textAlign: 'center', fontSize: 12 },
   nav: { borderTopWidth: 1, borderColor: '#dde0e4', flexDirection: 'row', minHeight: 69 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 10, gap: 7 },
-  highlight: { width: 64, height: 30, borderRadius: 20, backgroundColor: '#dceaff',
+  highlight: { width: 64, height: 30, borderRadius: 20, backgroundColor: '#edf4ff',
     alignItems: 'center', justifyContent: 'center', marginBottom: -4 },
 });

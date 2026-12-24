@@ -3,7 +3,7 @@ import { TicketListScreen } from '@/features/tickets';
 
 export default function Index() {
   const session = useLogin();
-  return session.uid
-    ? <TicketListScreen uid={session.uid} signOut={session.signOut} />
+  return session.profile
+    ? <TicketListScreen {...session.profile} signOut={session.signOut} />
     : <LoginScreen session={session} />;
 }
