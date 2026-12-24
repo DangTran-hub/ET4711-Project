@@ -129,6 +129,16 @@ export function TicketListScreen({ uid, displayName, email, signOut }: Props) {
             })}
           </ScrollView>
         </View>
+        {model.push.status === 'DENIED' && (
+          <Pressable style={s.message} onPress={() => Linking.openSettings()}>
+            <Text style={s.muted}>Thông báo công việc đang tắt.</Text><Text style={s.link}>Cài đặt</Text>
+          </Pressable>
+        )}
+        {model.push.status === 'FAILED' && (
+          <Pressable style={s.message} onPress={model.push.retry}>
+            <Text style={s.muted}>Chưa đăng ký được thông báo.</Text><Text style={s.link}>Thử lại</Text>
+          </Pressable>
+        )}
         {error && (
           <Pressable style={s.message} onPress={model.retry}>
             <Text style={s.muted}>{error}</Text><Text style={s.link}>Thử lại</Text>

@@ -1,3 +1,4 @@
+import { unregisterDevice } from './notifications';
 import { FirebaseError } from 'firebase/app';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
@@ -48,5 +49,8 @@ export async function login(email: string, password: string) {
 
 export async function logout() {
   const client = getFirebase();
-  if (client) await signOut(client.auth);
+  if (client) {
+    await signOut(client.auth);
+    void unregisterDevice().catch(() => console.warn('FCM unregister failed'));
+  }
 }

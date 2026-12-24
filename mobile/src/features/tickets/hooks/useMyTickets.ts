@@ -1,3 +1,4 @@
+import { useTicketNotifications } from '@/features/auth';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { observeDuty, trackShift, writeDuty, type Fix } from '../services/dutyService';
@@ -16,6 +17,7 @@ export function useMyTickets(uid: string) {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [active, setActive] = useState(AppState.currentState === 'active');
+  const push = useTicketNotifications(uid, active, online, jobs);
   const [duty, setDuty] = useState<boolean>();
   const [saving, setSaving] = useState(false);
   const [fix, setFix] = useState<Fix>();
@@ -113,7 +115,7 @@ export function useMyTickets(uid: string) {
     jobs, visible: jobs?.filter(job => !filter || job.status === filter),
     queueLoading, queueError, refreshQueue, retryCheckIn, retryUpload,
     filter, setFilter, queue,
-    online, error, retry: () => { setError(''); setAttempt(value => value + 1); },
+    push, online, error, retry: () => { setError(''); setAttempt(value => value + 1); },
     duty, toggle, disabled: !online || saving || duty === undefined, fix, gpsError,
   };
 }

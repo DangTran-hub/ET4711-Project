@@ -1,4 +1,5 @@
-const { FieldValue, Timestamp } = require('firebase-admin/firestore')
+const { sendNotification } = require('../devices/sendNotification')
+const { Timestamp } = require('firebase-admin/firestore')
 const { ApiError } = require('../../apiError')
 const { checkActor } = require('../tickets/ticketService')
 const { uuid, verifyFile } = require('./evidence')
@@ -29,22 +30,6 @@ function assertReviewable(ticket, report, id) {
   }
 }
 
-async function notifyRejection({ db, messaging }, uid, ticketId) {
-  const ref = db.collection('deviceTokens').doc(uid)
-  const tokens = (await ref.get()).data()?.tokens
-  if (!tokens?.length) return false
-  const { responses, successCount } = await messaging.sendEachForMulticast({
-    tokens, data: { type: 'TICKET_REJECTED', ticketId },
-    notification: { title: 'Yêu cầu làm lại', body: 'Mở phiếu để xem lý do và cập nhật báo cáo.' },
-  })
-  const expired = tokens.filter((_, i) =>
-    responses[i].error?.code === 'messaging/registration-token-not-registered')
-  if (expired.length) {
-    await ref.update({ tokens: FieldValue.arrayRemove(...expired), updatedAt: Timestamp.now() })
-  }
-  return successCount > 0
-}
-
 async function review(firebase, uid, id, status, reason) {
   const { db } = firebase
   const ref = db.collection('reports').doc(uuid(id))
@@ -68,7 +53,9 @@ async function review(firebase, uid, id, status, reason) {
   const result = { reportStatus: status, ticketStatus: status }
   // Firestore may retry a transaction. Only notify after the final commit.
   if (status === 'REJECTED') {
-    result.notificationSent = await notifyRejection(firebase, report.technicianUid, report.ticketId)
+    result.notificationSent = await sendNotification(firebase, report.technicianUid,
+      { type: 'TICKET_REJECTED', ticketId: report.ticketId },
+      { title: 'Yêu cầu làm lại', body: 'Mở phiếu để xem lý do và cập nhật báo cáo.' })
       .catch(() => false)
     if (!result.notificationSent) {
       await event.update({ note: note + ' · FCM failed' }).catch(() => console.warn('FCM event update failed'))

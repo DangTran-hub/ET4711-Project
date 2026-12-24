@@ -1,6 +1,6 @@
 const { ApiError } = require('../apiError')
 
-function requireRole(auth, role) {
+function requireRole(auth, ...roles) {
   return async (req, res, next) => {
     const token = /^Bearer (\S+)$/i.exec(req.get('authorization') || '')?.[1]
     if (!token) throw new ApiError(401, 'UNAUTHENTICATED', 'Missing token.')
@@ -15,7 +15,7 @@ function requireRole(auth, role) {
         'auth/invalid-id-token', 'auth/user-not-found'].includes(error.code)) throw error
       throw new ApiError(401, 'UNAUTHENTICATED', 'Invalid token.')
     }
-    if (claims.role !== role) {
+    if (!roles.includes(claims.role)) {
       throw new ApiError(403, 'FORBIDDEN_ROLE', 'Insufficient permissions.')
     }
     req.actorUid = claims.uid
