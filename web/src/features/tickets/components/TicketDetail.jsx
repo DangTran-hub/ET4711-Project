@@ -9,7 +9,7 @@ import DispatcherLayout from './DispatcherLayout'
 import { isUnassigned } from '../dispatch'
 import { ReportPhotos } from '../../audit'
 
-export default function TicketDetail({ id, logout, assign, onTechnicians, onDispatch, onBrowse, onCreate, review }) {
+export default function TicketDetail({ id, logout, assign, onAccount, onTechnicians, onDispatch, onBrowse, onCreate, review }) {
   const { ticket, error, events, technician } = useTicketDetail(id)
   const assignment = useAssignment(id, assign)
   const archive = useArchive(id)
@@ -17,7 +17,7 @@ export default function TicketDetail({ id, logout, assign, onTechnicians, onDisp
   const busy = assignment.busy || (available && archive.busy)
   return (
     <DispatcherLayout logout={logout} browse review={review} onBrowse={onBrowse} dispatching={assign} onCreate={onCreate}
-      onTechnicians={busy ? undefined : onTechnicians} onDispatch={busy ? undefined : available ? assignment.show : onDispatch}>
+      onAccount={busy ? undefined : onAccount} onTechnicians={busy ? undefined : onTechnicians} onDispatch={busy ? undefined : available ? assignment.show : onDispatch}>
       <h1>
         <button className="ticket-back" aria-label="Quay lại danh sách" onClick={assign ? onDispatch : onBrowse}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

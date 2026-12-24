@@ -14,7 +14,7 @@ The first milestone is a dispatcher assigning a ticket on the web and the right 
 | Cost and lifetime | Billing available, target zero spend, alerts before live use. Keep the demo online from rehearsal through grading |
 | Completion | Automated checks, three successful physical-device rehearsals, sanitized backup recording and test results |
 
-**Current status (2026-12-23).** 19 of 34 tasks complete. The live Android and web test reached `OPEN → ASSIGNED → IN_PROGRESS → PENDING_REVIEW → APPROVED`. Cloud Firestore confirmed that the ticket and its report both reached `APPROVED`. Physical-device rework, push delivery, end-to-end offline recovery and deployment still need verification.
+**Current status (2026-12-24).** 20 of 35 tasks complete. The live Android and web test reached `OPEN → ASSIGNED → IN_PROGRESS → PENDING_REVIEW → APPROVED`. Cloud Firestore confirmed that the ticket and its report both reached `APPROVED`. Physical-device rework, push delivery, end-to-end offline recovery and deployment still need verification.
 
 **Scope.** Follow [AGENTS.md](AGENTS.md) and the [four scenarios and configuration](docs/01-overview.md). Exclude additional roles, account management UI, cancellation, reassignment, priority levels, structured measurements, payments, inventory, chat, route optimization, multiple companies or languages, iOS and SLA escalation. Fraud checks reduce risk and cannot prove physical presence.
 
@@ -31,6 +31,7 @@ Checked items track implementation unless the task explicitly requires verificat
 - [x] **Server** — Provide the account provisioning script. (`e297aac`)
 - [ ] **Server** — Seed one dispatcher and two technicians for access tests. Use fictional data and keep credentials out of source control and logs. **Partial.** Cloud Firestore has one active dispatcher profile and one active technician profile.
 - [x] **Web** — Add email/password sign-in and dispatcher access checks. (`e297aac`)
+- [x] **Web** — Show the read-only dispatcher profile, counts for tickets created by the dispatcher, permissions and sign-out.
 - [x] **Web** — Build the Vietnamese ticket dashboard with a prominent create action. Include loading, empty, error and signed-out states. (`3fad141`, `a83c7c4`)
 - [x] **Mobile** — Add technician sign-in and Expo Router navigation. Require connectivity for first login and keep Firestore offline persistence disabled. (`e8ca0cc`, `b80a21d`)
 - [ ] **Mobile** — Cache the profile and assigned tickets per account in SQLite for returning users. **Partial.** Tickets are cached by account. Profile caching remains open.

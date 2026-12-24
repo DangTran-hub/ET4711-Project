@@ -15,6 +15,7 @@ function currentRoute() {
   const review = path.match(/^\/nghiem-thu-hien-truong(?:\/([^/]+))?\/?$/)
   return { ticketId: currentTicket(path.match(/^\/phieu-su-co\/([^/]+)\/?$/)?.[1]),
     reviewing: !!review, reviewId: currentTicket(review?.[1]),
+    account: /^\/tai-khoan\/?$/.test(path),
     technicians: /^\/ky-thuat-vien\/?$/.test(path), dispatching: path === '/giao-viec', editing: path === '/tao-phieu' }
 }
 
@@ -46,6 +47,7 @@ export default function useTicketRoute(firstPendingId) {
   return {
     ...route,
     openTicket: id => navigate(id ? '/phieu-su-co/' + encodeURIComponent(id) : '/', !!id && route.dispatching),
+    openAccount: () => navigate('/tai-khoan'),
     openTechnicians: () => navigate('/ky-thuat-vien'),
     openDispatch: () => navigate('/giao-viec'),
     openReview: id => navigate(reviewPath(id)),

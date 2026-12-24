@@ -8,9 +8,10 @@ const items = [
   ['Thiết bị', 'M3 4h18v10H3ZM4 17h16v4H4ZM1 9h3m16 0h3M8 18v1m7-1v1'],
   ['Báo cáo', 'M4 2h10l6 6v14H4ZM14 2v6h6M8 13h8m-8 4h8'],
   ['Cài đặt', 'M10 2h4l1 3 4-1 2 4-2 3v2l2 3-2 4-4-1-1 3h-4l-1-3-4 1-2-4 2-3v-2L3 8l2-4 4 1ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+  ['Tài khoản', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 19q1-5 7-5t7 5'],
 ]
 
-export default function DispatcherLayout({ children, logout, browse, technicians, onTechnicians, onDispatch, onBrowse, dispatching, onCreate, review, reviewing }) {
+export default function DispatcherLayout({ children, logout, browse, account, onAccount, technicians, onTechnicians, onDispatch, onBrowse, dispatching, onCreate, review, reviewing }) {
   return (
     <div className={technicians ? 'dispatcher ticket-browser technician-browser' : reviewing ? 'dispatcher review-layout' : browse ? 'dispatcher ticket-browser' : 'dispatcher'}>
       <header>
@@ -38,9 +39,9 @@ export default function DispatcherLayout({ children, logout, browse, technicians
           Tạo phiếu sự cố mới
         </button>
         {items.map(([text, path], index) => {
-          const action = [onBrowse, review.open, onDispatch, onTechnicians][index]
+          const action = [onBrowse, review.open, onDispatch, onTechnicians, null, null, null, onAccount][index]
           const Item = action ? 'button' : 'div'
-          const active = browse && index === (technicians ? 3 : reviewing ? 1 : dispatching ? 2 : 0)
+          const active = browse && index === (account ? 7 : technicians ? 3 : reviewing ? 1 : dispatching ? 2 : 0)
           return (
             <Item key={text} onClick={action}
               aria-current={active ? 'page' : undefined}>

@@ -16,6 +16,7 @@ function loginError(code) {
 
 export default function useLogin() {
   const [status, setStatus] = useState('IDLE')
+  const [profile, setProfile] = useState(null)
   const [error, setError] = useState('')
 
   async function submit(event) {
@@ -26,7 +27,8 @@ export default function useLogin() {
     try {
       const { signInDispatcher } = await import('../services/authService')
       const result = await signInDispatcher(data.get('email').trim(), data.get('password'))
-      setStatus(result)
+      setProfile(result.profile)
+      setStatus(result.status)
     } catch (err) {
       if (err.code === 'auth/user-disabled') {
         setStatus('ACCOUNT_INACTIVE')
@@ -40,8 +42,9 @@ export default function useLogin() {
   async function logout() {
     const service = await import('../services/authService')
     await service.signOutDispatcher()
+    setProfile(null)
     setStatus('IDLE')
   }
 
-  return { status, error, submit, logout }
+  return { profile, status, error, submit, logout }
 }
