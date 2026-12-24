@@ -11,6 +11,7 @@ import './tickets.css'
 import './ticketViews.css'
 import '../audit/review.css'
 import './technicians.css'
+import ChatPage from '../chat/ChatPage'
 import ProfilePage from '../profile/ProfilePage'
 
 export default function TicketsPage({ profile, logout }) {
@@ -19,10 +20,17 @@ export default function TicketsPage({ profile, logout }) {
   const pending = tickets.data?.filter(ticket => ticket.status === 'PENDING_REVIEW')
     .sort((a, b) => b.updatedAt.toMillis() - a.updatedAt.toMillis())
   const { ticketId, openTicket, reviewing, reviewId, openReview, dispatching, openDispatch,
-    account, openAccount, technicians, openTechnicians, assign, editing, openCreate } = useTicketRoute(pending?.[0]?.id)
+    chatting, account, openAccount, technicians, openTechnicians, assign, editing, openCreate } = useTicketRoute(pending?.[0]?.id)
   const selected = pending?.find(ticket => ticket.id === ticketId) ?? pending?.[0]
   const review = { count: pending?.length, open: () => openReview(selected?.id),
     viewingOnlyPending: reviewing && pending?.length === 1 && selected.id === reviewId }
+
+  if (chatting) {
+    return <DispatcherLayout browse chatting logout={logout} review={review} onAccount={openAccount}
+      onTechnicians={openTechnicians} onCreate={openCreate} onDispatch={openDispatch} onBrowse={() => openTicket(null)}>
+      <ChatPage tickets={tickets} />
+    </DispatcherLayout>
+  }
 
   if (reviewing) {
     return <DispatcherLayout logout={logout} onAccount={openAccount} onTechnicians={openTechnicians} browse reviewing review={review} onBrowse={() => openTicket(null)}

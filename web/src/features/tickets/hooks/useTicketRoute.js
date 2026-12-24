@@ -15,6 +15,7 @@ function currentRoute() {
   const review = path.match(/^\/nghiem-thu-hien-truong(?:\/([^/]+))?\/?$/)
   return { ticketId: currentTicket(path.match(/^\/phieu-su-co\/([^/]+)\/?$/)?.[1]),
     reviewing: !!review, reviewId: currentTicket(review?.[1]),
+    chatting: path === '/tro-chuyen',
     account: /^\/tai-khoan\/?$/.test(path),
     technicians: /^\/ky-thuat-vien\/?$/.test(path), dispatching: path === '/giao-viec', editing: path === '/tao-phieu' }
 }
