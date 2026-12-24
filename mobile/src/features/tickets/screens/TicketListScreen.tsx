@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
 import { QueueScreen } from './QueueScreen';
 import { ProfileScreen } from '@/features/profile';
+import { ChatScreen } from '@/features/chat';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator, Alert, BackHandler, FlatList, Linking, Pressable, ScrollView,
@@ -28,7 +29,7 @@ export function TicketListScreen({ uid, displayName, email, signOut }: Props) {
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const showingQueue = tab === 'queue';
   const showingProfile = tab === 'profile';
-  const showingJobs = !showingQueue && !showingProfile;
+  const showingJobs = !showingQueue && !showingProfile && tab !== 'chat';
   useFocusEffect(useCallback(() => {
     if (showingJobs) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -53,6 +54,10 @@ export function TicketListScreen({ uid, displayName, email, signOut }: Props) {
       }
     } },
   ]);
+
+  if (tab === 'chat') return (
+    <ChatScreen uid={uid} online={online} back={() => router.setParams({ tab: 'jobs' })} />
+  );
 
   return (
     <SafeAreaView style={s.page}>
@@ -159,6 +164,10 @@ export function TicketListScreen({ uid, displayName, email, signOut }: Props) {
           <Text style={showingQueue ? s.selected : s.muted}>
             Hàng đợi{queue.length > 0 ? ` (${queue.length})` : ''}
           </Text>
+        </Pressable>
+        <Pressable style={s.tab} accessibilityRole="tab" onPress={() => router.setParams({ tab: 'chat' })}>
+          <Feather name="message-circle" size={22} color={gray} />
+          <Text style={s.muted}>Trò chuyện</Text>
         </Pressable>
         <Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: showingProfile }}
           onPress={() => router.setParams({ tab: 'profile' })}>

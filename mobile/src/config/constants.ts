@@ -1,3 +1,5 @@
+export const CHAT_TEXT_MAX = 1000;
+export const CHAT_WINDOW = 50;
 export const GPS_MAX_ACCURACY_M = 50;
 export const LOCATION_MIN_INTERVAL_S = 20;
 export const LOCATION_MIN_DISTANCE_M = 50;
