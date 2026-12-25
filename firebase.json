@@ -1,4 +1,20 @@
 {
+  "hosting": {
+    "public": "web/dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "headers": [{
+      "source": "/downloads/TramLink.apk",
+      "headers": [
+        { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
+        { "key": "Content-Disposition", "value": "attachment; filename=TramLink.apk" },
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }],
+    "rewrites": [
+      { "source": "/api/v1/**", "run": { "serviceId": "tramlink-api", "region": "asia-southeast1" } },
+      { "source": "**", "destination": "/index.html" }
+    ]
+  },
   "storage": {
     "rules": "firebase/storage.rules"
   },
